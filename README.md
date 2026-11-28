@@ -8,7 +8,7 @@ Every day you get 10 popular films with the vowels, spaces and punctuation remov
 - **Same puzzle for everyone, like Wordle.** The films depend only on the date: there's no randomness per visitor, so everyone playing on the same day gets the same 10 films in the same order. The 10 films come from a seeded shuffle of the film pool. The pool is dealt out 10 films a day, so no film repeats until the whole pool has been used (about 60 days with the current list). After that it reshuffles.
 - **Resets at midnight** in the player's local time. A countdown on the results screen shows when the next puzzle unlocks, and an open page loads the new puzzle on its own.
 - **Answers.** Spaces count (`the dark knight`, not `thedarkknight`). Capitals, punctuation and accents don't matter, and `&` is read as `and`. A hyphen can be typed as nothing or as a space, so `spiderman` and `spider man` both work. A few films also accept common alternative titles, such as *Seven* for *Se7en*.
-- **Share like Wordle.** The results screen copies `MSSNG VWLS #332 7/10 ⏱ 1:42.3` with two rows of five 🟩 (correct) and ⬛ (skipped) squares.
+- **Share like Wordle.** The results screen copies `MSSNG VWLS #332 7/10 ⏱ 1:42.3` with two rows of five 🟩 (correct) and ⬜ (skipped) squares.
 - **Progress is saved** in `localStorage`. A refresh resumes where you left off and doesn't reset the clock, and a finished game shows its results until midnight.
 - Titles that come out too short to guess (*Up* → `P`) are left out of the pool.
 
