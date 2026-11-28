@@ -6,31 +6,29 @@ const MIN_CONSONANTS = 3; // "Up" -> "P" is unguessable, so skip very short titl
 
 /** Strip accents: "Léon" -> "Leon", "Amélie" -> "Amelie". */
 export function stripAccents(s) {
-  return s.normalize("NFD").replace(/[̀-ͯ]/g, "");
+  return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 }
 
-/** "The Dark Knight" -> "TH DRK KNGHT". Words that vanish entirely ("A", "I") are dropped. */
+/** "The Dark Knight" -> "THDRKKNGHT": consonants (and digits) only, no spaces or punctuation. */
 export function removeVowels(title) {
-  return stripAccents(title)
-    .split(/\s+/)
-    .map((w) => w.replace(VOWELS, ""))
-    .filter((w) => /[a-z0-9&+]/i.test(w))
-    .join(" ")
-    .toUpperCase();
+  return stripAccents(title).replace(/[^a-z0-9]/gi, "").replace(VOWELS, "").toUpperCase();
 }
 
-/** Canonical form for comparing guesses: lowercase letters and digits only, "&"/"+" read as "and". */
-export function normalize(s) {
-  return stripAccents(s)
-    .toLowerCase()
-    .replace(/[&+]/g, " and ")
-    .replace(/[^a-z0-9]/g, "");
+/**
+ * Canonical form for comparing answers. Spaces matter; punctuation doesn't.
+ * "&"/"+" read as "and". Hyphens and slashes may be typed as nothing or as a space,
+ * so "Spider-Man" matches "spiderman" and "spider man"; we return every allowed form.
+ */
+export function answerForms(s) {
+  const base = stripAccents(s).toLowerCase().replace(/\s*[&+]\s*/g, " and ");
+  const tidy = (t) => t.replace(/[^a-z0-9 ]/g, "").replace(/\s+/g, " ").trim();
+  return [...new Set([tidy(base.replace(/[-\/]/g, "")), tidy(base.replace(/[-\/]/g, " "))])];
 }
 
 export function isCorrect(guess, film) {
-  const g = normalize(guess);
-  if (!g) return false;
-  return [film.title, ...film.alts].some((t) => normalize(t) === g);
+  const guesses = answerForms(guess).filter(Boolean);
+  if (!guesses.length) return false;
+  return [film.title, ...film.alts].some((t) => answerForms(t).some((a) => guesses.includes(a)));
 }
 
 /** Turn the raw [title, year, alts?] list into unique, playable film objects. */
@@ -38,12 +36,12 @@ export function preparePool(raw) {
   const seen = new Set();
   const pool = [];
   for (const [title, year, alts = []] of raw) {
-    const key = normalize(title);
+    const key = answerForms(title)[0];
     if (seen.has(key)) continue;
     seen.add(key);
-    const consonants = removeVowels(title).replace(/[^A-Z0-9]/g, "").length;
-    if (consonants < MIN_CONSONANTS) continue;
-    pool.push({ title, year, alts, masked: removeVowels(title) });
+    const masked = removeVowels(title);
+    if (masked.length < MIN_CONSONANTS) continue;
+    pool.push({ title, year, alts, masked });
   }
   return pool;
 }

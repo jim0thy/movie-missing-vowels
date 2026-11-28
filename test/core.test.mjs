@@ -5,22 +5,34 @@ import { removeVowels, isCorrect, preparePool, filmsForDay, formatTime, dayNumbe
 
 const film = (title, alts = []) => ({ title, alts });
 
-test("removeVowels", () => {
-  assert.equal(removeVowels("The Dark Knight"), "TH DRK KNGHT");
-  assert.equal(removeVowels("A Quiet Place"), "QT PLC");
-  assert.equal(removeVowels("Amélie"), "ML");
-  assert.equal(removeVowels("Lilo & Stitch"), "LL & STTCH");
-  assert.equal(removeVowels("2001: A Space Odyssey"), "2001: SPC DYSSY");
+test("removeVowels gives one continuous consonant string", () => {
+  assert.equal(removeVowels("The Dark Knight"), "THDRKKNGHT");
+  assert.equal(removeVowels("A Quiet Place"), "QTPLC");
+  assert.equal(removeVowels("Lilo & Stitch"), "LLSTTCH");
+  assert.equal(removeVowels("2001: A Space Odyssey"), "2001SPCDYSSY");
+  assert.equal(removeVowels("Léon: The Professional"), "LNTHPRFSSNL");
 });
 
-test("guess matching is lenient on case, punctuation, accents and &", () => {
+test("answers: spaces count, punctuation, case and accents don't", () => {
   assert.ok(isCorrect("the dark knight", film("The Dark Knight")));
+  assert.ok(isCorrect("  The  Dark Knight ", film("The Dark Knight")));
+  assert.ok(!isCorrect("thedarkknight", film("The Dark Knight")));
+  assert.ok(!isCorrect("the darkknight", film("The Dark Knight")));
+  assert.ok(isCorrect("schindlers list", film("Schindler's List")));
+  assert.ok(isCorrect("Schindler's List", film("Schindler's List")));
+  assert.ok(isCorrect("2001 a space odyssey", film("2001: A Space Odyssey")));
+  assert.ok(isCorrect("the good the bad and the ugly", film("The Good, the Bad and the Ugly")));
   assert.ok(isCorrect("spiderman into the spiderverse", film("Spider-Man: Into the Spider-Verse")));
+  assert.ok(isCorrect("spider man into the spider verse", film("Spider-Man: Into the Spider-Verse")));
+  assert.ok(isCorrect("Spider-Man: Into the Spider-Verse", film("Spider-Man: Into the Spider-Verse")));
   assert.ok(isCorrect("lilo and stitch", film("Lilo & Stitch")));
+  assert.ok(isCorrect("lilo & stitch", film("Lilo & Stitch")));
   assert.ok(isCorrect("Léon the professional", film("Leon: The Professional")));
+  assert.ok(isCorrect("et the extraterrestrial", film("E.T. the Extra-Terrestrial")));
   assert.ok(isCorrect("seven", film("Se7en", ["Seven"])));
   assert.ok(!isCorrect("dark knight", film("The Dark Knight")));
   assert.ok(!isCorrect("", film("The Dark Knight")));
+  assert.ok(!isCorrect("...", film("The Dark Knight")));
 });
 
 test("pool is deduplicated and drops unguessably short titles", () => {

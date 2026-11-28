@@ -142,7 +142,7 @@ function finish() {
 function shareText() {
   const score = state.results.filter((r) => r.status === "correct").length;
   const grid = state.results.map((r) => (r.status === "correct" ? "🟩" : "🟥")).join("");
-  return `MSSNG VWLS #${puzzleNo}: ${score}/10 in ${formatTime(completedMs())}\n${grid}\n${location.href.split(/[?#]/)[0]}`;
+  return `MSSNG VWLS #${puzzleNo} ${score}/10 ⏱ ${formatTime(completedMs())}\n${grid}\n${location.href.split(/[?#]/)[0]}`;
 }
 
 $("share-btn").addEventListener("click", async () => {
