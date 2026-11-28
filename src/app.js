@@ -207,9 +207,8 @@ function finish() {
     li.innerHTML = `
       <div class="review">
         <p class="outcome"><span class="dot" aria-hidden="true"></span>${outcome}</p>
-        <p class="film"><a class="title" target="_blank" rel="noopener"></a> <span class="year">${f.year}</span></p>
+        <p class="film"><a class="title" target="_blank" rel="noopener"></a> <span class="details"><span class="year">${f.year}</span>${f.stars != null ? `<span class="rating" aria-label="Rated ${f.stars.toFixed(1)} out of 5 on TMDB"><span class="star" aria-hidden="true">★</span> ${f.stars.toFixed(1)}</span>` : ""}</span></p>
         <p class="clue-small"></p>
-        ${f.stars != null ? `<p class="rating" aria-label="Rated ${f.stars.toFixed(1)} out of 5 on TMDB"><span class="star" aria-hidden="true">★</span> ${f.stars.toFixed(1)}</p>` : ""}
       </div>
       <a class="poster" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"></a>`;
     li.querySelector(".clue-small").textContent = f.masked;

@@ -253,7 +253,7 @@ button, input { font: inherit; }
   text-decoration: none;
 }
 .result-list .title:hover { text-decoration: underline; text-underline-offset: 3px; }
-.result-list .year { color: var(--dusk); font-size: 1rem; font-weight: 400; white-space: nowrap; }
+.result-list .details { display: inline-flex; gap: 10px; color: var(--dusk); font-size: 1rem; font-weight: 400; white-space: nowrap; }
 .result-list .review > .clue-small {
   margin-top: 6px;
   font-family: var(--screen-font);
@@ -264,7 +264,7 @@ button, input { font: inherit; }
   opacity: 0.85;
   overflow-wrap: anywhere;
 }
-.result-list .review > .rating { margin-top: 8px; color: var(--dusk); font-size: 0.95rem; }
+
 .result-list .star { color: var(--star); }
 
 .result-list .poster {
