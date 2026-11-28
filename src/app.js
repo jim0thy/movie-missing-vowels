@@ -39,23 +39,46 @@ function show(name) {
   for (const s of ["intro", "play", "results"]) $(`screen-${s}`).hidden = s !== name;
 }
 
-$("puzzle-label").textContent = `No. ${puzzleNo} · ${new Date().toLocaleDateString(undefined, { day: "numeric", month: "short" })}`;
+$("puzzle-label").textContent = `Puzzle ${puzzleNo}`;
 
-/** Lay out a clue as letter tiles, in evenly filled rows of at most 10. */
-function renderTiles(el, text) {
-  const rows = Math.ceil(text.length / 10);
-  el.style.setProperty("--n", Math.ceil(text.length / rows));
-  el.classList.remove("solved");
-  el.replaceChildren(...[...text].map((ch, i) => {
-    const t = document.createElement("span");
-    t.className = "tile";
-    t.style.setProperty("--i", i);
-    t.textContent = ch;
-    return t;
-  }));
+/**
+ * Show a clue on the screen as large as it will comfortably fit. Long clues are split
+ * into 2–3 even lines rather than wrapping at an arbitrary letter, and short ones are
+ * capped so they don't balloon.
+ */
+const CHAR_EM = 0.6 + 0.12; // Courier advance width + letter-spacing
+const LINE = 1.15;
+function fitClue(el, text) {
+  el.dataset.text = text;
   el.setAttribute("aria-label", text);
+  const screen = el.parentElement;
+  const cs = getComputedStyle(screen);
+  const w = screen.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const h = screen.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  const max = Math.min(44, w / 6);
+  let best = { k: 1, size: 0 };
+  for (let k = 1; k <= 4; k++) {
+    const perLine = Math.ceil(text.length / k);
+    const size = Math.min(max, w / (perLine * CHAR_EM), h / (k * LINE));
+    if (size > best.size + 0.5) best = { k, size };
+  }
+  const lines = Math.min(best.k, text.length);
+  const base = Math.floor(text.length / lines), extra = text.length % lines;
+  const parts = [];
+  for (let i = 0, pos = 0; i < lines; i++) {
+    const len = base + (i < extra ? 1 : 0);
+    parts.push(text.slice(pos, pos + len));
+    pos += len;
+  }
+  el.style.fontSize = `${Math.max(18, Math.floor(best.size))}px`;
+  el.replaceChildren(...parts.map((t) => Object.assign(document.createElement("span"), { className: "line", textContent: t })));
 }
-renderTiles($("intro-tiles"), "THDRKKNGHT");
+addEventListener("resize", () => {
+  for (const id of ["intro-clue", "masked-title"]) {
+    const el = $(id);
+    if (el.dataset.text && el.offsetParent) fitClue(el, el.dataset.text);
+  }
+});
 
 // ---- play ----
 let ticker = null;
@@ -83,8 +106,9 @@ function showFilm() {
   const i = currentIndex();
   if (i >= FILMS_PER_DAY) return finish();
   if (!state.filmStart) { state.filmStart = Date.now(); state.wrong = 0; save(); }
-  $("progress").textContent = `Film ${i + 1} / ${FILMS_PER_DAY}`;
-  renderTiles($("masked-title"), films[i].masked);
+  $("progress").textContent = `Film ${i + 1} of ${FILMS_PER_DAY}`;
+  const screen = $("play-screen");
+  screen.classList.remove("solved", "flicker");
   const input = $("guess-input");
   input.value = "";
   input.disabled = false;
@@ -94,6 +118,9 @@ function showFilm() {
   clearInterval(ticker);
   ticker = setInterval(tick, 100);
   show("play");
+  fitClue($("masked-title"), films[i].masked);
+  void screen.offsetWidth;
+  screen.classList.add("flicker");
   $("guess-input").focus();
 }
 
@@ -117,14 +144,14 @@ function advance(status) {
   save();
   clearInterval(ticker);
   if (status === "skipped") {
-    feedback("", "It was ", film.title);
+    feedback("", "Skipped. It was ", film.title);
     return showFilm();
   }
-  // Correct: flash the tiles green for a moment, then move on. The clock is already stopped.
-  feedback("good", "✓ ", film.title);
+  // Correct: light the screen green for a moment, then move on. The clock is already stopped.
+  feedback("good", "Correct: ", film.title);
   advancing = true;
   $("guess-input").disabled = true;
-  $("masked-title").classList.add("solved");
+  $("play-screen").classList.add("solved");
   setTimeout(() => { advancing = false; showFilm(); }, 650);
 }
 
@@ -137,7 +164,7 @@ $("guess-form").addEventListener("submit", (e) => {
   if (isCorrect(guess, films[currentIndex()])) return advance("correct");
   state.wrong++;
   save();
-  feedback("bad", "Not quite. Try again.");
+  feedback("bad", "Not that one. Try again, or skip it.");
   input.classList.add("wrong");
   input.classList.remove("shake"); void input.offsetWidth; input.classList.add("shake");
   input.select();
@@ -148,22 +175,15 @@ $("guess-input").addEventListener("input", (e) => e.target.classList.remove("wro
 $("start-btn").addEventListener("click", showFilm);
 
 // ---- results ----
-const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-
 function finish() {
   clearInterval(ticker);
   const correct = state.results.filter((r) => r.status === "correct");
   $("score").textContent = correct.length;
   $("total-time").textContent = formatTime(completedMs());
-  $("avg-time").textContent = correct.length ? formatTime(correct.reduce((a, r) => a + r.ms, 0) / correct.length) : "–";
-  $("best-time").textContent = correct.length ? formatTime(Math.min(...correct.map((r) => r.ms))) : "–";
+  $("avg-time").textContent = correct.length ? formatTime(correct.reduce((a, r) => a + r.ms, 0) / correct.length) : "None";
+  $("best-time").textContent = correct.length ? formatTime(Math.min(...correct.map((r) => r.ms))) : "None";
 
-  $("result-grid").replaceChildren(...state.results.map((r, i) => {
-    const sq = document.createElement("span");
-    sq.className = r.status;
-    sq.style.setProperty("--i", i);
-    return sq;
-  }));
+  $("result-grid").replaceChildren(...state.results.map((r) => Object.assign(document.createElement("span"), { className: r.status })));
 
   const list = $("result-list");
   list.innerHTML = "";
@@ -172,13 +192,13 @@ function finish() {
     const li = document.createElement("li");
     li.className = r.status;
     li.innerHTML = `
-      <span class="mark">${r.status === "correct" ? CHECK : ""}</span>
+      <span class="sq" aria-hidden="true"></span>
       <span>
-        <span class="clue-line"><span class="masked"></span>${r.status === "skipped" ? '<span class="missed-tag">Missed</span>' : ""}</span>
         <a class="title" target="_blank" rel="noopener"></a> <span class="year">${f.year}</span>
+        <span class="clue-small"></span>
       </span>
-      <span class="time">${formatTime(r.ms)}</span>`;
-    li.querySelector(".masked").textContent = f.masked;
+      <span class="time">${formatTime(r.ms)}${r.status === "skipped" ? '<span class="note">Skipped</span>' : ""}</span>`;
+    li.querySelector(".clue-small").textContent = f.masked;
     const link = li.querySelector(".title");
     link.textContent = f.title;
     link.href = filmUrl(f);
@@ -216,7 +236,7 @@ function startCountdown() {
   const update = () => {
     const ms = msUntilMidnight();
     const h = Math.floor(ms / 3600000), m = Math.floor(ms / 60000) % 60, s = Math.floor(ms / 1000) % 60;
-    $("countdown").textContent = `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    $("countdown").textContent = h ? `${h}h ${m}m` : m ? `${m}m ${s}s` : `${s}s`;
   };
   update();
   setInterval(update, 1000);
@@ -232,4 +252,4 @@ setInterval(() => {
 // ---- boot ----
 if (state.results.length >= FILMS_PER_DAY) finish();
 else if (state.results.length > 0 || state.filmStart) showFilm();
-else show("intro");
+else { show("intro"); fitClue($("intro-clue"), "THDRKKNGHT"); }

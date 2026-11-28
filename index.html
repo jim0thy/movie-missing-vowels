@@ -3,89 +3,78 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>MSSNG VWLS · Daily film quiz</title>
-  <meta name="description" content="Ten films. No vowels. A new daily film quiz every midnight. How fast can you name them?" />
-  <meta name="theme-color" content="#0b0b0f" media="(prefers-color-scheme: dark)" />
-  <meta name="theme-color" content="#f4f4f1" media="(prefers-color-scheme: light)" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23ffd23f'/><text x='32' y='46' font-family='Arial Black,Arial' font-weight='900' font-size='38' text-anchor='middle' fill='%230b0b0f'>M</text></svg>" />
+  <title>MSSNG VWLS: a daily film quiz</title>
+  <meta name="description" content="Ten films with the vowels taken out. Name them as fast as you can. New films every day." />
+  <meta name="theme-color" content="#2a2140" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%232a2140'/><rect x='8' y='20' width='48' height='24' rx='3' fill='%23eef1f5'/><text x='32' y='39' font-family='Courier New,monospace' font-weight='700' font-size='20' text-anchor='middle' fill='%232a2140'>MV</text></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Inter:wght@400..700&family=JetBrains+Mono:wght@500;700&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Schibsted+Grotesk:wght@400..700&display=swap" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="app">
     <header class="top">
-      <div class="brand">
-        <span class="wordmark">MSSNG VWLS</span>
-        <span class="badge">FILM</span>
-      </div>
+      <span class="logo">MSSNG VWLS</span>
       <span id="puzzle-label" class="puzzle-label"></span>
     </header>
 
     <main>
       <!-- Intro -->
-      <section id="screen-intro" class="screen intro" hidden>
-        <div id="intro-tiles" class="tiles" aria-label="THDRKKNGHT"></div>
-        <p class="intro-answer">The Dark Knight</p>
-        <h1 class="headline">Ten films.<br />No vowels.</h1>
-        <p class="lede">Name each film from its consonants. You're against the clock.</p>
-        <ol class="rules">
-          <li><span>01</span>Type the full title to move on, or skip it.</li>
-          <li><span>02</span>Spaces count. Capitals and punctuation don't.</li>
-          <li><span>03</span>A new set of films every day at midnight.</li>
-        </ol>
-        <button id="start-btn" class="btn primary block">Start <span class="btn-sub">10 films</span></button>
+      <section id="screen-intro" class="screen-view intro" hidden>
+        <div class="screen">
+          <p id="intro-clue" class="clue">THDRKKNGHT</p>
+        </div>
+        <p class="caption">The Dark Knight</p>
+
+        <h1 class="intro-title">Ten films with the vowels taken out.</h1>
+        <p class="intro-text">Type each title to move on, or skip it. Spaces count; capitals and punctuation don't. You're timed, and there's a new set of films every day at midnight.</p>
+        <button id="start-btn" class="btn primary">Start today's films</button>
       </section>
 
       <!-- Play -->
-      <section id="screen-play" class="screen play" hidden>
-        <ol id="pips" class="pips" aria-hidden="true"></ol>
-        <div class="play-meta">
-          <span id="progress" class="eyebrow"></span>
-          <span class="clock" title="Total time"><span id="total-timer">0:00.0</span></span>
+      <section id="screen-play" class="screen-view play" hidden>
+        <div class="play-status">
+          <ol id="pips" class="pips" aria-hidden="true"></ol>
+          <span class="total" title="Total time"><span id="total-timer">0:00.0</span></span>
         </div>
 
-        <div class="stage">
-          <span class="film-timer" id="film-timer">0:00.0</span>
-          <div id="masked-title" class="tiles" aria-live="polite"></div>
+        <div id="play-screen" class="screen">
+          <p id="masked-title" class="clue" aria-live="polite"></p>
         </div>
+        <p class="caption"><span id="progress"></span><span>This film <span id="film-timer">0:00.0</span></span></p>
 
         <form id="guess-form" class="guess" autocomplete="off">
-          <input id="guess-input" type="text" placeholder="Name the film" aria-label="Your guess"
+          <label class="visually-hidden" for="guess-input">Film title</label>
+          <input id="guess-input" type="text" placeholder="Type the film title"
                  autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" />
-          <button type="submit" class="submit" aria-label="Guess">
-            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </button>
+          <div class="guess-actions">
+            <button type="submit" class="btn primary">Guess</button>
+            <button type="button" id="skip-btn" class="btn quiet">Skip</button>
+          </div>
         </form>
-        <div class="play-actions">
-          <p id="feedback" class="feedback" aria-live="assertive"></p>
-          <button type="button" id="skip-btn" class="btn ghost small">Skip</button>
-        </div>
+        <p id="feedback" class="feedback" aria-live="assertive"></p>
       </section>
 
       <!-- Results -->
-      <section id="screen-results" class="screen results" hidden>
-        <div class="hero">
-          <p class="eyebrow">Today's score</p>
-          <p class="score"><span id="score"></span><span class="out-of">/10</span></p>
-          <div id="result-grid" class="result-grid" aria-hidden="true"></div>
-          <dl class="stats">
-            <div><dt>Time</dt><dd id="total-time"></dd></div>
-            <div><dt>Avg per film</dt><dd id="avg-time"></dd></div>
-            <div><dt>Fastest</dt><dd id="best-time"></dd></div>
-          </dl>
-          <button id="share-btn" class="btn primary block">
-            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            Share result
-          </button>
-          <p id="share-msg" class="share-msg" aria-live="polite"></p>
+      <section id="screen-results" class="screen-view results" hidden>
+        <div class="screen result-screen">
+          <p class="score"><span id="score"></span>/10</p>
+          <div id="result-grid" class="squares" aria-hidden="true"></div>
         </div>
 
-        <h2 class="section-title">The films</h2>
+        <dl class="stats">
+          <div><dt>Total time</dt><dd id="total-time"></dd></div>
+          <div><dt>Average solve</dt><dd id="avg-time"></dd></div>
+          <div><dt>Fastest</dt><dd id="best-time"></dd></div>
+        </dl>
+        <button id="share-btn" class="btn primary">Share result</button>
+        <p id="share-msg" class="share-msg" aria-live="polite"></p>
+
+        <h2 class="list-title">Today's films</h2>
         <ol id="result-list" class="result-list"></ol>
 
-        <p class="next">Next puzzle in <strong id="countdown"></strong></p>
+        <p class="next">Next films in <span id="countdown"></span></p>
       </section>
     </main>
   </div>
