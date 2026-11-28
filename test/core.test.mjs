@@ -119,3 +119,11 @@ test("helpers", () => {
 test("every film links to its Letterboxd page", () => {
   for (const f of preparePool(FILMS)) assert.match(filmUrl(f), /^https:\/\/letterboxd\.com\/tmdb\/\d+\/$/, f.title);
 });
+
+test("the release version matches the site's files (run `npm run stamp` if this fails)", async () => {
+  const { computeVersion, currentVersion } = await import("../scripts/stamp.mjs");
+  const expected = await computeVersion();
+  const cur = await currentVersion();
+  assert.equal(cur.html, expected, "index.html is out of date: run `npm run stamp`");
+  assert.equal(cur.js, expected, "src/version.js is out of date: run `npm run stamp`");
+});

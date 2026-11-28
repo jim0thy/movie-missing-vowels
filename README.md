@@ -49,6 +49,16 @@ TMDB_TOKEN=your_read_access_token npm run fetch-films
 
 Behind an HTTPS proxy, run with `NODE_USE_ENV_PROXY=1`.
 
+## Releasing changes
+
+GitHub Pages lets browsers cache files for about 10 minutes. So that nobody gets an old page mixed with new scripts, every file is loaded with a `?v=<version>` taken from the files' contents. After changing any site file, run:
+
+```sh
+npm run stamp
+```
+
+`npm test` fails if you forget. If a browser still has an old copy of the page, `src/main.js` notices the version mismatch and reloads once.
+
 ## Deploy
 
 Any static host will do. For GitHub Pages, go to Settings → Pages → Deploy from a branch and pick the branch with the root folder.

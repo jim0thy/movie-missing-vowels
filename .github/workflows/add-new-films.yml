@@ -29,6 +29,8 @@ jobs:
         run: node scripts/fetch-films.mjs
         env:
           TMDB_TOKEN: ${{ secrets.TMDB_TOKEN }}
+      - name: Stamp a new release version
+        run: node scripts/stamp.mjs
       - name: Test
         run: npm test
       - name: Commit and republish
@@ -36,12 +38,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           if git diff --quiet src/films.js; then
+            git checkout -- .
             echo "No new films this week."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -am "Add new films from TMDB"
+          git add -A
+          git commit -m "Add new films from TMDB"
           git push
           # Pushes made by this workflow don't trigger a Pages build on their own.
           gh api -X POST "repos/${{ github.repository }}/pages/builds"

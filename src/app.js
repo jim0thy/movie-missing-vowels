@@ -1,8 +1,18 @@
-import { FILMS } from "./films.js";
-import {
+// A cached page from before versioning loads this file directly: reload once for a fresh page.
+if (!document.documentElement.dataset.v) {
+  let done = false;
+  try { done = sessionStorage.getItem("mssng-vwls:reloaded-for") === "unversioned"; sessionStorage.setItem("mssng-vwls:reloaded-for", "unversioned"); } catch {}
+  if (!done) { location.replace(`${location.pathname}?fresh=${Date.now()}`); await new Promise(() => {}); }
+}
+
+// Loaded by main.js. Imports carry the same ?v= version so the browser never mixes
+// these files with older cached copies.
+const v = new URL(import.meta.url).search;
+const { FILMS } = await import(`./films.js${v}`);
+const {
   FILMS_PER_DAY, preparePool, filmsForDay, dateKey, dayNumber,
   isCorrect, formatTime, msUntilMidnight, filmUrl,
-} from "./core.js";
+} = await import(`./core.js${v}`);
 
 const $ = (id) => document.getElementById(id);
 const STORAGE_PREFIX = "mssng-vwls:";
