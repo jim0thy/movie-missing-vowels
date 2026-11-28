@@ -50,7 +50,7 @@ export function preparePool(raw) {
   const seen = new Set();
   const pool = [];
   for (const f of raw) {
-    const { title, year, alts = [], collection, tmdb, stars, added = 1, retired = Infinity } = Array.isArray(f) ? { title: f[0], year: f[1], alts: f[2] } : f;
+    const { title, year, alts = [], collection, tmdb, stars, poster, added = 1, retired = Infinity } = Array.isArray(f) ? { title: f[0], year: f[1], alts: f[2] } : f;
     const key = answerForms(title)[0];
     if (seen.has(key)) continue;
     seen.add(key);
@@ -58,7 +58,7 @@ export function preparePool(raw) {
     if (masked.length < MIN_CONSONANTS) continue;
     const series = [`t:${seriesName(title)}`];
     if (collection) series.push(`c:${collection}`);
-    pool.push({ title, year, alts, masked, series, tmdb, stars, added, retired });
+    pool.push({ title, year, alts, masked, series, tmdb, stars, poster, added, retired });
   }
   return pool;
 }
@@ -163,6 +163,11 @@ export function filmsForDay(pool, key) {
 export function filmUrl(film) {
   if (film.tmdb) return `https://letterboxd.com/tmdb/${film.tmdb}/`;
   return `https://letterboxd.com/search/films/${encodeURIComponent(film.title)}/`;
+}
+
+/** A film's poster at a given TMDB width (w92, w154, w185, w342…), or null if it has none. */
+export function posterUrl(film, width = "w185") {
+  return film.poster ? `https://image.tmdb.org/t/p/${width}${film.poster}` : null;
 }
 
 /** 83_400 ms -> "01:23.4" */

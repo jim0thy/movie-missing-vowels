@@ -140,20 +140,22 @@ const toStars = (avg) => Math.round(avg * 5) / 10;
 const all = [...current, ...added];
 let ratingChanges = 0;
 await mapLimit(all, 8, async (f) => {
-  const d = await tmdb(`movie/${f.tmdb}`);
+  const d = await tmdb(`movie/${f.tmdb}`, { language: "en-GB", include_image_language: "en,null" });
+  // Poster image path (served from image.tmdb.org); refreshed in case TMDB changes it.
+  if (d.poster_path && d.poster_path !== f.poster) { f.poster = d.poster_path; ratingChanges++; }
   if (!d.vote_count) return;
   const stars = toStars(d.vote_average);
   if (stars !== f.stars) { f.stars = stars; ratingChanges++; }
 });
 
 if (!added.length && !ratingChanges && !REBUILD) {
-  console.log("No new films and no rating changes.");
+  console.log("No new films, rating or poster changes.");
   process.exit(0);
 }
 
 const ordered = (f) => {
-  const { title, year, alts, collection, tmdb: id, stars, added: a, retired, ...rest } = f;
-  return { title, year, ...(alts?.length ? { alts } : {}), ...(collection ? { collection } : {}), tmdb: id, ...(stars != null ? { stars } : {}), ...(a > 1 ? { added: a } : {}), ...(retired ? { retired } : {}), ...rest };
+  const { title, year, alts, collection, tmdb: id, stars, poster, added: a, retired, ...rest } = f;
+  return { title, year, ...(alts?.length ? { alts } : {}), ...(collection ? { collection } : {}), tmdb: id, ...(stars != null ? { stars } : {}), ...(poster ? { poster } : {}), ...(a > 1 ? { added: a } : {}), ...(retired ? { retired } : {}), ...rest };
 };
 const output = all.map(ordered);
 await writeFile(
@@ -163,9 +165,10 @@ await writeFile(
     `// To take a film out, give it "retired": <puzzle number> instead.\n` +
     `//   collection: TMDB series id (films in the same series never share a day)\n` +
     `//   stars:      TMDB rating out of 5 (refreshed weekly; doesn't affect puzzles)\n` +
+    `//   poster:     TMDB poster image path, shown on the results screen\n` +
     `//   added:      first puzzle number the film can appear in (missing = from puzzle #1)\n` +
     `export const FILMS = [\n${output.map((f) => "  " + JSON.stringify(f) + ",").join("\n")}\n];\n`,
 );
-console.log(`${added.length} new film(s) added${REBUILD ? "" : `, available from puzzle #${AVAILABLE_FROM}`}; ${ratingChanges} rating(s) updated; ${all.length} in total.`);
+console.log(`${added.length} new film(s) added${REBUILD ? "" : `, available from puzzle #${AVAILABLE_FROM}`}; ${ratingChanges} rating/poster update(s); ${all.length} in total.`);
 for (const f of added.slice(0, 30)) console.log(`  + ${f.title} (${f.year})`);
 if (added.length > 30) console.log(`  … and ${added.length - 30} more`);

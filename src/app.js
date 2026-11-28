@@ -11,7 +11,7 @@ const v = new URL(import.meta.url).search;
 const { FILMS } = await import(`./films.js${v}`);
 const {
   FILMS_PER_DAY, preparePool, filmsForDay, dateKey, dayNumber,
-  isCorrect, formatTime, msUntilMidnight, filmUrl,
+  isCorrect, formatTime, msUntilMidnight, filmUrl, posterUrl,
 } = await import(`./core.js${v}`);
 
 const $ = (id) => document.getElementById(id);
@@ -202,13 +202,25 @@ function finish() {
     const li = document.createElement("li");
     li.className = r.status;
     li.innerHTML = `
-      <span class="sq" aria-hidden="true"></span>
+      <a class="poster" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"></a>
       <span>
         <a class="title" target="_blank" rel="noopener"></a> <span class="year">${f.year}</span>${f.stars != null ? ` <span class="rating" aria-label="Rated ${f.stars.toFixed(1)} out of 5 on TMDB"><span class="star" aria-hidden="true">★</span> ${f.stars.toFixed(1)}</span>` : ""}
         <span class="clue-small"></span>
       </span>
       <span class="time">${formatTime(r.ms)}${r.status === "skipped" ? '<span class="note">Skipped</span>' : ""}</span>`;
     li.querySelector(".clue-small").textContent = f.masked;
+    const poster = li.querySelector(".poster");
+    poster.href = filmUrl(f);
+    if (f.poster) {
+      const img = new Image();
+      img.src = posterUrl(f, "w154");
+      img.srcset = `${posterUrl(f, "w154")} 1x, ${posterUrl(f, "w342")} 2x`;
+      img.alt = "";
+      img.loading = "lazy";
+      img.decoding = "async";
+      img.onerror = () => img.remove(); // fall back to the plain bordered frame
+      poster.append(img);
+    }
     const link = li.querySelector(".title");
     link.textContent = f.title;
     link.href = filmUrl(f);

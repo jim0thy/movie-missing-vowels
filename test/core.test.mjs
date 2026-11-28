@@ -137,3 +137,7 @@ test("every film has a TMDB star rating out of 5", () => {
     assert.ok(f.stars > 0 && f.stars <= 5, `${f.title}: ${f.stars}`);
   }
 });
+
+test("every film has a poster", () => {
+  for (const f of preparePool(FILMS)) assert.match(f.poster ?? "", /^\/\w+\.(jpg|png)$/, f.title);
+});
