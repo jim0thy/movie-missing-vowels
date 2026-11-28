@@ -114,7 +114,7 @@ main { max-width: 560px; margin: 0 auto; }
 .pips { display: flex; gap: 6px; list-style: none; padding: 0; margin: 0 0 14px; }
 .pips li { flex: 1; height: 6px; border-radius: 3px; background: var(--pip); }
 .pips li.correct { background: var(--good); }
-.pips li.skipped { background: var(--miss); }
+.pips li.skipped { background: #fff; box-shadow: inset 0 0 0 1px var(--miss); }
 .pips li.current { background: var(--accent); opacity: 0.5; }
 
 .film-timer {
