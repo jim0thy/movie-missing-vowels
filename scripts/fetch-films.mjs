@@ -44,6 +44,16 @@ async function discover(language, page) {
   return res.json();
 }
 
+// Not suitable for a general-audience quiz, even though TMDB rates them highly.
+const EXCLUDE = new Set(["365 Days", "365 Days: This Day", "The Next 365 Days", "Fifty Shades of Grey", "Fifty Shades Darker", "Fifty Shades Freed"]);
+// Official titles too long to make a fair clue: use the name people know, and accept the full one too.
+const SHORTEN = {
+  "Birdman or (The Unexpected Virtue of Ignorance)": "Birdman",
+  "Birds of Prey (and the Fantabulous Emancipation of One Harley Quinn)": "Birds of Prey",
+  "Borat: Cultural Learnings of America for Make Benefit Glorious Nation of Kazakhstan": "Borat",
+  "Dr. Strangelove or: How I Learned to Stop Worrying and Love the Bomb": "Dr. Strangelove",
+};
+
 const ascii = (s) => /^[\x20-\x7eÀ-ſ]+$/.test(s);
 const keyOf = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 const currentAlts = new Map(CURRENT.filter((f) => f[2]).map(([t, , alts]) => [keyOf(t), alts]));
@@ -55,13 +65,14 @@ for (let page = 1; films.length < COUNT && page <= 500; page++) {
   if (!gb.results.length) break;
   const usTitle = new Map(us.results.map((m) => [m.id, m.title]));
   for (const m of gb.results) {
-    if (seen.has(m.id) || !m.release_date || !ascii(m.title)) continue;
+    if (seen.has(m.id) || !m.release_date || !ascii(m.title) || EXCLUDE.has(m.title)) continue;
     seen.add(m.id);
-    const alts = new Set(currentAlts.get(keyOf(m.title)) ?? []);
-    for (const t of [usTitle.get(m.id), m.original_title]) {
-      if (t && t !== m.title && ascii(t)) alts.add(t);
+    const title = SHORTEN[m.title] ?? m.title;
+    const alts = new Set(currentAlts.get(keyOf(title)) ?? []);
+    for (const t of [m.title, usTitle.get(m.id), m.original_title]) {
+      if (t && t !== title && ascii(t)) alts.add(t);
     }
-    const entry = [m.title, Number(m.release_date.slice(0, 4))];
+    const entry = [title, Number(m.release_date.slice(0, 4))];
     if (alts.size) entry.push([...alts]);
     films.push(entry);
     if (films.length >= COUNT) break;
