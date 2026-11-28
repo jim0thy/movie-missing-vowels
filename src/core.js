@@ -50,7 +50,7 @@ export function preparePool(raw) {
   const seen = new Set();
   const pool = [];
   for (const f of raw) {
-    const { title, year, alts = [], collection, tmdb, added = 1, retired = Infinity } = Array.isArray(f) ? { title: f[0], year: f[1], alts: f[2] } : f;
+    const { title, year, alts = [], collection, tmdb, stars, added = 1, retired = Infinity } = Array.isArray(f) ? { title: f[0], year: f[1], alts: f[2] } : f;
     const key = answerForms(title)[0];
     if (seen.has(key)) continue;
     seen.add(key);
@@ -58,7 +58,7 @@ export function preparePool(raw) {
     if (masked.length < MIN_CONSONANTS) continue;
     const series = [`t:${seriesName(title)}`];
     if (collection) series.push(`c:${collection}`);
-    pool.push({ title, year, alts, masked, series, tmdb, added, retired });
+    pool.push({ title, year, alts, masked, series, tmdb, stars, added, retired });
   }
   return pool;
 }

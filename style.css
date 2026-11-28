@@ -11,6 +11,7 @@
   --velvet: #b52a47;        /* seat-velvet crimson */
   --velvet-hi: #c9375a;
   --good: #3fbf7f;
+  --star: #f5c451;          /* rating stars */
   --bad: #ff8a8a;
   --skip: #eef1f5;
   --screen-font: "Courier Prime", "Courier New", Courier, monospace;
@@ -219,7 +220,8 @@ button, input { font: inherit; }
 .results > .btn { width: 100%; }
 .share-msg { min-height: 1.4em; margin: 10px 0 0; color: var(--dusk); font-size: 0.9rem; text-align: center; white-space: pre-line; }
 
-.list-title { font-size: 1.15rem; font-weight: 700; margin: 30px 0 6px; }
+.list-title { font-size: 1.15rem; font-weight: 700; margin: 30px 0 2px; }
+.list-note { color: var(--dusk); font-size: 0.88rem; margin: 0 0 8px; }
 .result-list { list-style: none; padding: 0; margin: 0; }
 .result-list li {
   display: grid;
@@ -241,6 +243,8 @@ button, input { font: inherit; }
 }
 .result-list .title:hover { text-decoration-color: var(--text); }
 .result-list .year { color: var(--dusk); }
+.result-list .rating { color: var(--dusk); font-size: 0.92rem; white-space: nowrap; }
+.result-list .star { color: var(--star); }
 .result-list .clue-small {
   display: block;
   margin-top: 2px;

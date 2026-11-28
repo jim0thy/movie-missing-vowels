@@ -127,3 +127,10 @@ test("the release version matches the site's files (run `npm run stamp` if this 
   assert.equal(cur.html, expected, "index.html is out of date: run `npm run stamp`");
   assert.equal(cur.js, expected, "src/version.js is out of date: run `npm run stamp`");
 });
+
+test("every film has a TMDB star rating out of 5", () => {
+  for (const f of preparePool(FILMS)) {
+    assert.equal(typeof f.stars, "number", f.title);
+    assert.ok(f.stars > 0 && f.stars <= 5, `${f.title}: ${f.stars}`);
+  }
+});

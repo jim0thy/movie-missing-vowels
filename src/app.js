@@ -204,7 +204,7 @@ function finish() {
     li.innerHTML = `
       <span class="sq" aria-hidden="true"></span>
       <span>
-        <a class="title" target="_blank" rel="noopener"></a> <span class="year">${f.year}</span>
+        <a class="title" target="_blank" rel="noopener"></a> <span class="year">${f.year}</span>${f.stars != null ? ` <span class="rating" aria-label="Rated ${f.stars.toFixed(1)} out of 5 on TMDB"><span class="star" aria-hidden="true">★</span> ${f.stars.toFixed(1)}</span>` : ""}
         <span class="clue-small"></span>
       </span>
       <span class="time">${formatTime(r.ms)}${r.status === "skipped" ? '<span class="note">Skipped</span>' : ""}</span>`;

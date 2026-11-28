@@ -13,6 +13,7 @@ Every day you get 10 popular films with the vowels, spaces and punctuation remov
 - **Resets at midnight** in the player's local time. A countdown on the results screen shows when the next puzzle unlocks, and an open page loads the new puzzle on its own.
 - **Answers.** Spaces count (`the dark knight`, not `thedarkknight`). Capitals, punctuation and accents don't matter, and `&` is read as `and`. A hyphen can be typed as nothing or as a space, so `spiderman` and `spider man` both work. A few films also accept common alternative titles, such as *Seven* for *Se7en*.
 - **Film links.** Each title on the results screen links to the film's Letterboxd page, using its TMDB ID.
+- **Ratings.** Each film on the results screen shows its TMDB rating out of 5 (for example ★ 3.9), to match the star ratings people know from Letterboxd. Letterboxd's own ratings aren't available: their API isn't open to personal projects, and their terms forbid scraping. The weekly update refreshes ratings, which never affect which films appear.
 - **Share like Wordle.** The results screen copies `MSSNG VWLS #12 7/10`, then `⏱ 1:42.3` on the next line, with two rows of five 🟩 (correct) and ⬜ (skipped) squares.
 - **Progress is saved** in `localStorage`. A refresh resumes where you left off and doesn't reset the clock, and a finished game shows its results until midnight.
 - Titles that come out too short to guess (*Up* → `P`) are left out of the pool.
@@ -38,7 +39,7 @@ Titles use British English, and the American title is accepted too (*Philosopher
 
 **The list is append-only.** Puzzles are dealt from it, so entries are never reordered or deleted. New films are added at the end with an `added` puzzle number, which is two days ahead so no time zone is already playing that day. They can't appear before then, so past and current puzzles never change. To take a film out, give it `"retired": <puzzle number>`.
 
-**New films are added automatically.** `.github/workflows/add-new-films.yml` runs every Monday. It adds films that newly qualify, runs the tests, commits, and republishes the site. It needs a repository secret called `TMDB_TOKEN` holding your TMDB API Read Access Token (Settings → Secrets and variables → Actions). You can also run it by hand from the Actions tab.
+**New films are added automatically.** `.github/workflows/add-new-films.yml` runs every Monday. It adds films that newly qualify, refreshes every film's rating, runs the tests, commits, and republishes the site. It needs a repository secret called `TMDB_TOKEN` holding your TMDB API Read Access Token (Settings → Secrets and variables → Actions). You can also run it by hand from the Actions tab.
 
 To run the update locally, use either your Read Access Token or your v3 API key. You can find both at https://www.themoviedb.org/settings/api.
 
