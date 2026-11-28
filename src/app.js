@@ -201,14 +201,17 @@ function finish() {
     const f = films[i];
     const li = document.createElement("li");
     li.className = r.status;
+    // Laid out like a Letterboxd review: outcome where the reviewer would be, then the
+    // title and year, the clue, and the rating; poster on the right.
+    const outcome = r.status === "correct" ? `Guessed in ${formatTime(r.ms)}` : `Skipped after ${formatTime(r.ms)}`;
     li.innerHTML = `
-      <a class="poster" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"></a>
-      <span>
-        <a class="title" target="_blank" rel="noopener"></a>
-        <span class="meta"><span class="year">${f.year}</span>${f.stars != null ? `<span class="rating" aria-label="Rated ${f.stars.toFixed(1)} out of 5 on TMDB"><span class="star" aria-hidden="true">★</span> ${f.stars.toFixed(1)}</span>` : ""}</span>
-        <span class="clue-small"></span>
-      </span>
-      <span class="time">${formatTime(r.ms)}${r.status === "skipped" ? '<span class="note">Skipped</span>' : ""}</span>`;
+      <div class="review">
+        <p class="outcome"><span class="dot" aria-hidden="true"></span>${outcome}</p>
+        <p class="film"><a class="title" target="_blank" rel="noopener"></a> <span class="year">${f.year}</span></p>
+        <p class="clue-small"></p>
+        ${f.stars != null ? `<p class="rating" aria-label="Rated ${f.stars.toFixed(1)} out of 5 on TMDB"><span class="star" aria-hidden="true">★</span> ${f.stars.toFixed(1)}</p>` : ""}
+      </div>
+      <a class="poster" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"></a>`;
     li.querySelector(".clue-small").textContent = f.masked;
     const poster = li.querySelector(".poster");
     poster.href = filmUrl(f);
@@ -219,7 +222,7 @@ function finish() {
       img.alt = "";
       img.loading = "lazy";
       img.decoding = "async";
-      img.onerror = () => img.remove(); // fall back to the plain bordered frame
+      img.onerror = () => img.remove(); // fall back to an empty poster-shaped frame
       poster.append(img);
     }
     const link = li.querySelector(".title");

@@ -29,7 +29,7 @@ body {
   font: 17px/1.5 var(--ui-font);
   -webkit-font-smoothing: antialiased;
 }
-[hidden] { display: none !important; }
+[hidden] { display: none; }
 button, input { font: inherit; }
 .visually-hidden {
   position: absolute; width: 1px; height: 1px; overflow: hidden;
@@ -225,53 +225,64 @@ button, input { font: inherit; }
 .result-list { list-style: none; padding: 0; margin: 0; }
 .result-list li {
   display: grid;
-  grid-template-columns: 52px 1fr auto;
-  gap: 0 14px;
+  grid-template-columns: 1fr 68px;
+  gap: 16px;
   align-items: start;
-  padding: 13px 0;
+  padding: 18px 0;
   border-bottom: 1px solid var(--rule);
 }
-/* Poster framed in the share colour: green for a correct guess, white for a skip. */
-.result-list .poster {
-  display: block;
-  width: 52px;
-  aspect-ratio: 2 / 3;
-  border-radius: 5px;
-  overflow: hidden;
-  background: var(--room-deep);
-  box-shadow: 0 0 0 3px var(--good);
+.result-list .review > * { margin: 0; }
+
+/* Where a Letterboxd review shows the reviewer: green or white dot, then the outcome. */
+.result-list .outcome {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--dusk);
+  font-size: 0.95rem;
+  font-weight: 600;
 }
-.result-list .skipped .poster { box-shadow: 0 0 0 3px var(--skip); }
-.result-list .poster img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.result-list .skipped .poster img { opacity: 0.72; filter: grayscale(0.25); }
+.result-list .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--good); flex: none; }
+.result-list .skipped .dot { background: var(--skip); }
+
+.result-list .review > .film { margin-top: 8px; line-height: 1.25; }
 .result-list .title {
   color: var(--text);
-  font-weight: 600;
-  text-decoration: underline;
-  text-decoration-color: var(--rule);
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 3px;
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-decoration: none;
 }
-.result-list .title:hover { text-decoration-color: var(--text); }
-.result-list .meta { display: flex; gap: 12px; margin-top: 2px; color: var(--dusk); font-size: 0.92rem; }
-.result-list .rating { white-space: nowrap; }
-.result-list .star { color: var(--star); }
-.result-list .clue-small {
-  display: block;
-  margin-top: 2px;
+.result-list .title:hover { text-decoration: underline; text-underline-offset: 3px; }
+.result-list .year { color: var(--dusk); font-size: 1rem; font-weight: 400; white-space: nowrap; }
+.result-list .review > .clue-small {
+  margin-top: 6px;
   font-family: var(--screen-font);
-  font-size: 0.9rem;
-  letter-spacing: 0.08em;
-  color: var(--dusk);
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: 0.1em;
+  color: var(--text);
+  opacity: 0.85;
   overflow-wrap: anywhere;
 }
-.result-list .time { color: var(--dusk); font-size: 0.95rem; padding-top: 1px; text-align: right; }
-.result-list .note { display: block; font-size: 0.85rem; }
+.result-list .review > .rating { margin-top: 8px; color: var(--dusk); font-size: 0.95rem; }
+.result-list .star { color: var(--star); }
+
+.result-list .poster {
+  display: block;
+  width: 68px;
+  aspect-ratio: 2 / 3;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--room-deep);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08), 0 6px 16px -6px rgb(0 0 0 / 0.6);
+}
+.result-list .poster img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.result-list .skipped .poster img { opacity: 0.72; filter: grayscale(0.25); }
 .next { color: var(--dusk); margin: 24px 0 0; text-align: center; }
 .next span { color: var(--text); }
 .credit { color: #7d7398; font-size: 0.78rem; text-align: center; margin: 18px auto 0; max-width: 40ch; }
 .credit a { color: inherit; }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
+  *, *::before, *::after { animation: none; transition: none !important; }
 }
