@@ -110,7 +110,10 @@ test("no day has two films from the same series", () => {
 });
 
 test("helpers", () => {
-  assert.equal(formatTime(83_400), "1:23.4");
+  assert.equal(formatTime(83_400), "01:23.4");
+  assert.equal(formatTime(0), "00:00.0");
+  assert.equal(formatTime(5_000), "00:05.0");
+  assert.equal(formatTime(754_300), "12:34.3");
   assert.equal(dayNumber("2026-11-28"), 1);
   assert.equal(dayNumber("2026-11-29"), 2);
   assert.equal(dayNumber("2027-11-28"), 366);

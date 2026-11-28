@@ -165,12 +165,12 @@ export function filmUrl(film) {
   return `https://letterboxd.com/search/films/${encodeURIComponent(film.title)}/`;
 }
 
-/** 83_400 ms -> "1:23.4" */
+/** 83_400 ms -> "01:23.4" */
 export function formatTime(ms) {
   const tenths = Math.floor(ms / 100);
   const m = Math.floor(tenths / 600);
   const s = Math.floor((tenths % 600) / 10);
-  return `${m}:${String(s).padStart(2, "0")}.${tenths % 10}`;
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}.${tenths % 10}`;
 }
 
 /** Milliseconds until the next local midnight. */
