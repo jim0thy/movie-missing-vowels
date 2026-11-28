@@ -242,7 +242,7 @@ button, input { font: inherit; }
 .result-list .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--good); flex: none; }
 .result-list .skipped .dot { background: var(--skip); }
 
-.result-list .review > .film { margin-top: 8px; line-height: 1.25; }
+.result-list .review > .film { margin-top: 12px; line-height: 1.25; }
 .result-list .title {
   color: var(--text);
   font-size: 1.25rem;
@@ -278,12 +278,19 @@ button, input { font: inherit; }
   color: var(--star);
 }
 .result-list .clue-small {
+  /* Trim the line box to the capitals so they centre exactly against the dot. */
+  text-box: trim-both cap alphabetic;
+  line-height: 1.2;
   font-family: var(--screen-font);
   font-weight: 700;
   font-size: 0.95rem;
   letter-spacing: 0.08em;
   color: var(--dusk);
   overflow-wrap: anywhere;
+}
+/* Browsers without text-box trimming (e.g. Firefox): nudge the capitals down to the dot's centre. */
+@supports not (text-box: trim-both cap alphabetic) {
+  .result-list .clue-small { position: relative; top: 0.08em; }
 }
 .result-list .review > .time { margin-top: 8px; color: var(--dusk); font-size: 0.9rem; }
 
