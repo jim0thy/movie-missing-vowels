@@ -253,19 +253,42 @@ button, input { font: inherit; }
   text-decoration: none;
 }
 .result-list .title:hover { text-decoration: underline; text-underline-offset: 3px; }
-.result-list .details { display: inline-flex; gap: 10px; color: var(--dusk); font-size: 1rem; font-weight: 400; white-space: nowrap; }
-.result-list .review > .clue-small {
+.result-list .year { color: var(--dusk); font-size: 1rem; font-weight: 400; white-space: nowrap; }
+
+/* Five stars, filled in proportion to the rating, then the number. */
+.result-list .review > .rating {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   margin-top: 6px;
+  color: var(--dusk);
+  font-size: 0.95rem;
+}
+.result-list .stars {
+  position: relative;
+  font-size: 1.05rem;
+  letter-spacing: 2px;
+  line-height: 1;
+  color: #4a3f66;
+}
+.result-list .stars::before {
+  content: "★★★★★";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--fill);
+  overflow: hidden;
+  white-space: nowrap;
+  color: var(--star);
+}
+.result-list .review > .clue-small {
+  margin-top: 8px;
   font-family: var(--screen-font);
-  font-weight: 700;
-  font-size: 1rem;
-  letter-spacing: 0.1em;
-  color: var(--text);
-  opacity: 0.85;
+  font-size: 0.9rem;
+  letter-spacing: 0.08em;
+  color: var(--dusk);
   overflow-wrap: anywhere;
 }
 
-.result-list .star { color: var(--star); }
 
 .result-list .poster {
   display: block;
