@@ -201,15 +201,15 @@ function finish() {
     const f = films[i];
     const li = document.createElement("li");
     li.className = r.status;
-    // Laid out like a Letterboxd review: outcome where the reviewer would be, then the
-    // title and year, the clue, and the rating; poster on the right.
+    // Laid out like a Letterboxd review: dot and clue where the reviewer would be, then
+    // the title and year, the star rating, and the time; poster on the right.
     const outcome = r.status === "correct" ? `Got it in ${formatTime(r.ms)}` : `Skipped after ${formatTime(r.ms)}`;
     li.innerHTML = `
       <div class="review">
-        <p class="outcome"><span class="dot" aria-hidden="true"></span>${outcome}</p>
+        <p class="outcome"><span class="dot" aria-hidden="true"></span><span class="clue-small"></span></p>
         <p class="film"><a class="title" target="_blank" rel="noopener"></a> <span class="year">${f.year}</span></p>
         ${f.stars != null ? `<p class="rating" aria-label="Rated ${f.stars.toFixed(1)} out of 5 on TMDB"><span class="stars" style="--fill:${(f.stars / 5) * 100}%" aria-hidden="true">★★★★★</span>${f.stars.toFixed(1)}</p>` : ""}
-        <p class="clue-small"></p>
+        <p class="time">${outcome}</p>
       </div>
       <a class="poster" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"></a>`;
     li.querySelector(".clue-small").textContent = f.masked;
