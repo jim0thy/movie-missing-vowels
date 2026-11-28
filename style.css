@@ -169,7 +169,15 @@ input[type="text"] {
 }
 .result-list li.skipped { border-left-color: var(--miss); background: var(--miss-bg); }
 .result-list .icon { font-size: 1.1rem; }
-.result-list .title { font-weight: 600; }
+.result-list .title {
+  font-weight: 600;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--border);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+.result-list .title:hover { text-decoration-color: var(--accent); }
 .result-list .year { color: var(--muted); font-weight: 400; }
 .result-list .masked { font-size: 0.85rem; color: var(--muted); display: block; }
 .result-list .missed-tag { color: var(--miss); font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }

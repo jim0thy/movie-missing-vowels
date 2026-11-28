@@ -50,7 +50,7 @@ export function preparePool(raw) {
   const seen = new Set();
   const pool = [];
   for (const f of raw) {
-    const { title, year, alts = [], collection, added = 1, retired = Infinity } = Array.isArray(f) ? { title: f[0], year: f[1], alts: f[2] } : f;
+    const { title, year, alts = [], collection, tmdb, added = 1, retired = Infinity } = Array.isArray(f) ? { title: f[0], year: f[1], alts: f[2] } : f;
     const key = answerForms(title)[0];
     if (seen.has(key)) continue;
     seen.add(key);
@@ -58,7 +58,7 @@ export function preparePool(raw) {
     if (masked.length < MIN_CONSONANTS) continue;
     const series = [`t:${seriesName(title)}`];
     if (collection) series.push(`c:${collection}`);
-    pool.push({ title, year, alts, masked, series, added, retired });
+    pool.push({ title, year, alts, masked, series, tmdb, added, retired });
   }
   return pool;
 }
@@ -157,6 +157,12 @@ export function puzzle(pool, n) {
 /** The 10 films for a "YYYY-MM-DD" date. */
 export function filmsForDay(pool, key) {
   return puzzle(pool, Math.max(1, dayNumber(key)));
+}
+
+/** Where a film's title links to on the results screen: its Letterboxd page (found via its TMDB id). */
+export function filmUrl(film) {
+  if (film.tmdb) return `https://letterboxd.com/tmdb/${film.tmdb}/`;
+  return `https://letterboxd.com/search/films/${encodeURIComponent(film.title)}/`;
 }
 
 /** 83_400 ms -> "1:23.4" */

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { FILMS } from "../src/films.js";
-import { removeVowels, isCorrect, preparePool, filmsForDay, puzzle, formatTime, dayNumber, seriesName, dateKey } from "../src/core.js";
+import { removeVowels, isCorrect, preparePool, filmsForDay, puzzle, formatTime, dayNumber, seriesName, dateKey, filmUrl } from "../src/core.js";
 
 const film = (title, alts = []) => ({ title, alts });
 
@@ -114,4 +114,8 @@ test("helpers", () => {
   assert.equal(dayNumber("2026-11-28"), 1);
   assert.equal(dayNumber("2026-11-29"), 2);
   assert.equal(dayNumber("2027-11-28"), 366);
+});
+
+test("every film links to its Letterboxd page", () => {
+  for (const f of preparePool(FILMS)) assert.match(filmUrl(f), /^https:\/\/letterboxd\.com\/tmdb\/\d+\/$/, f.title);
 });

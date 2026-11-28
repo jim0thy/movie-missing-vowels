@@ -1,7 +1,7 @@
 import { FILMS } from "./films.js";
 import {
   FILMS_PER_DAY, preparePool, filmsForDay, dateKey, dayNumber,
-  isCorrect, formatTime, msUntilMidnight,
+  isCorrect, formatTime, msUntilMidnight, filmUrl,
 } from "./core.js";
 
 const $ = (id) => document.getElementById(id);
@@ -129,12 +129,15 @@ function finish() {
       <span class="icon">${r.status === "correct" ? "✅" : "⬜"}</span>
       <span>
         <span class="masked"></span>
-        <span class="title"></span> <span class="year">(${f.year})</span>
+        <a class="title" target="_blank" rel="noopener"></a> <span class="year">(${f.year})</span>
         ${r.status === "skipped" ? '<br><span class="missed-tag">Missed</span>' : ""}
       </span>
       <span class="time">${formatTime(r.ms)}</span>`;
     li.querySelector(".masked").textContent = f.masked;
-    li.querySelector(".title").textContent = f.title;
+    const link = li.querySelector(".title");
+    link.textContent = f.title;
+    link.href = filmUrl(f);
+    link.title = `${f.title} on Letterboxd`;
     list.append(li);
   });
 
