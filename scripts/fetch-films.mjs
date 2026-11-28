@@ -1,24 +1,30 @@
-// Rebuild src/films.js from The Movie Database (TMDB).
-// Takes the most-voted films (the ones most people have actually seen) and keeps
-// those that are also well rated. Each film records its TMDB collection (e.g. the
-// "Die Hard Collection") so the game can keep sequels out of the same day.
+// Keep src/films.js up to date from The Movie Database (TMDB).
 //
-//   TMDB_TOKEN=your_read_access_token node scripts/fetch-films.mjs [--count 1000] [--min-votes 6000] [--min-rating 6.5]
+// The list is made of two groups:
+//   * all-time favourites: the most-voted films with >= 6,000 votes and a rating >= 6.5
+//   * new releases: films from the last 2 years with >= 2,000 votes and a rating >= 6.5
+//
+// By default the script only ADDS films. Existing entries are never removed or reordered,
+// because the daily puzzles are dealt from this list: changing it would change puzzles
+// people may already have played. Each new film gets an "added" puzzle number (two days
+// ahead, so no time zone is already playing that day) and can't appear before then.
+//
+//   TMDB_TOKEN=your_read_access_token node scripts/fetch-films.mjs [options]
 //   (or TMDB_API_KEY=your_v3_api_key)
 //
-//   --keep-list   Don't change which films are in the list or their order (that would
-//                 change every upcoming day's puzzle); just refresh each film's
-//                 TMDB id, collection and alternative titles.
+// Options:
+//   --available-from N  puzzle number new films become available from (default: 2 days ahead)
+//   --rebuild           start the list from scratch (changes every puzzle; only before launch)
+//   --min-votes N       all-time threshold (default 6000)
+//   --recent-votes N    new-release threshold (default 2000)
+//   --min-rating N      rating threshold for both (default 6.5)
 //
-// Get a token or key at https://www.themoviedb.org/settings/api
 // Behind an HTTPS proxy, run with NODE_USE_ENV_PROXY=1 (Node >= 22.21).
-//
-// Titles are fetched in both British and American English; when they differ, the
-// other one is accepted as an alternative answer. Hand-written alternatives already
-// in src/films.js (e.g. "Seven" for "Se7en") are kept.
+// Get a token or key at https://www.themoviedb.org/settings/api
 
 import { writeFile } from "node:fs/promises";
 import { FILMS as CURRENT } from "../src/films.js";
+import { dayNumber, dateKey } from "../src/core.js";
 
 const token = process.env.TMDB_TOKEN;
 const apiKey = process.env.TMDB_API_KEY;
@@ -30,10 +36,14 @@ const arg = (name, def) => {
   const i = process.argv.indexOf(`--${name}`);
   return i > -1 ? Number(process.argv[i + 1]) : def;
 };
-const KEEP_LIST = process.argv.includes("--keep-list");
-const COUNT = arg("count", 1000);
+const REBUILD = process.argv.includes("--rebuild");
 const MIN_VOTES = arg("min-votes", 6000);
+const RECENT_VOTES = arg("recent-votes", 2000);
 const MIN_RATING = arg("min-rating", 6.5);
+const RECENT_YEARS = 2;
+const MAX_ALL_TIME = 1500;
+// The puzzle number in UTC, plus 2: no time zone is on that day yet.
+const AVAILABLE_FROM = arg("available-from", dayNumber(new Date().toISOString().slice(0, 10)) + 2);
 
 // Not suitable for a general-audience quiz, even though TMDB rates them highly.
 const EXCLUDE = new Set(["365 Days", "365 Days: This Day", "The Next 365 Days", "Fifty Shades of Grey", "Fifty Shades Darker", "Fifty Shades Freed"]);
@@ -56,7 +66,6 @@ async function tmdb(path, params = {}) {
   }
 }
 
-// Run fn over items with limited concurrency.
 async function mapLimit(items, limit, fn) {
   const out = new Array(items.length);
   let next = 0;
@@ -66,81 +75,83 @@ async function mapLimit(items, limit, fn) {
   return out;
 }
 
-const ascii = (s) => /^[\x20-\x7eÀ-ſ]+$/.test(s);
+// Straighten curly quotes; then only allow plain Latin text (skips titles like "The Accountant²").
+const tidyTitle = (s) => s.replace(/[“”]/g, "").replace(/[‘’]/g, "'").trim();
+const latin = (s) => /^[\x20-\x7eÀ-ſ]+$/.test(s);
 const keyOf = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
-// Accept both the current object format and the older [title, year, alts] arrays.
-const read = (f) => (Array.isArray(f) ? { title: f[0], year: f[1], alts: f[2] ?? [] } : { alts: [], ...f });
-const current = CURRENT.map(read);
-const currentAlts = new Map(current.map((f) => [keyOf(f.title), f.alts]));
 
-// 1. Candidate films from TMDB's discover endpoint, in British and American English.
-async function discoverAll(minVotes, minRating, limit) {
+const current = REBUILD ? [] : CURRENT;
+const knownIds = new Set(current.map((f) => f.tmdb).filter(Boolean));
+const knownTitles = new Set(current.map((f) => keyOf(f.title)));
+
+async function discover(params, limit) {
   const found = [];
-  const seen = new Set();
   for (let page = 1; found.length < limit && page <= 500; page++) {
-    const q = { sort_by: "vote_count.desc", "vote_count.gte": minVotes, "vote_average.gte": minRating, include_adult: "false", page };
+    const q = { sort_by: "vote_count.desc", "vote_average.gte": MIN_RATING, include_adult: "false", page, ...params };
     const [gb, us] = await Promise.all([tmdb("discover/movie", { ...q, language: "en-GB" }), tmdb("discover/movie", { ...q, language: "en-US" })]);
-    if (!gb.results.length) break;
     const usTitle = new Map(us.results.map((m) => [m.id, m.title]));
-    for (const m of gb.results) {
-      if (seen.has(m.id) || !m.release_date || !ascii(m.title) || EXCLUDE.has(m.title)) continue;
-      seen.add(m.id);
-      found.push({ ...m, us_title: usTitle.get(m.id) });
-      if (found.length >= limit) break;
-    }
+    for (const m of gb.results) found.push({ ...m, us_title: usTitle.get(m.id) });
     if (page >= gb.total_pages) break;
   }
   return found;
 }
 
 function toEntry(m) {
-  const title = SHORTEN[m.title] ?? m.title;
-  const alts = new Set(currentAlts.get(keyOf(title)) ?? []);
-  for (const t of [m.title, m.us_title, m.original_title]) {
-    if (t && t !== title && ascii(t)) alts.add(t);
+  const full = tidyTitle(m.title);
+  const title = SHORTEN[full] ?? full;
+  const alts = new Set();
+  for (const t of [full, m.us_title, m.original_title].filter(Boolean).map(tidyTitle)) {
+    if (t !== title && latin(t)) alts.add(t);
   }
-  return { title, year: Number(m.release_date.slice(0, 4)), alts: [...alts], tmdb: m.id };
+  const e = { title, year: Number(m.release_date.slice(0, 4)) };
+  if (alts.size) e.alts = [...alts];
+  e.tmdb = m.id;
+  return e;
 }
 
-let films;
-if (KEEP_LIST) {
-  // Match each existing film to its TMDB record (by id if known, else title + year),
-  // keeping its title, year and position.
-  const pool = await discoverAll(Math.floor(MIN_VOTES / 2), MIN_RATING - 1, 3000);
-  const byKey = new Map(pool.map((m) => [`${keyOf(SHORTEN[m.title] ?? m.title)}|${m.release_date.slice(0, 4)}`, m]));
-  const byId = new Map(pool.map((m) => [m.id, m]));
-  films = await mapLimit(current, 8, async (f) => {
-    let m = (f.tmdb && byId.get(f.tmdb)) || byKey.get(`${keyOf(f.title)}|${f.year}`);
-    if (!m) {
-      const r = await tmdb("search/movie", { query: f.title, year: f.year, language: "en-GB" });
-      m = r.results[0];
-      if (!m) throw new Error(`Couldn't find "${f.title}" (${f.year}) on TMDB`);
-    }
-    const alts = new Set([...f.alts, ...toEntry(m).alts].filter((a) => a !== f.title));
-    return { title: f.title, year: f.year, alts: [...alts], tmdb: m.id };
-  });
-} else {
-  films = (await discoverAll(MIN_VOTES, MIN_RATING, COUNT)).map(toEntry);
+const since = new Date();
+since.setUTCFullYear(since.getUTCFullYear() - RECENT_YEARS);
+const candidates = [
+  ...(await discover({ "vote_count.gte": MIN_VOTES }, MAX_ALL_TIME)),
+  ...(await discover({ "vote_count.gte": RECENT_VOTES, "primary_release_date.gte": since.toISOString().slice(0, 10) }, 500)),
+];
+
+const added = [];
+for (const m of candidates) {
+  if (!m.release_date || knownIds.has(m.id)) continue;
+  const e = toEntry(m);
+  if (!latin(e.title) || EXCLUDE.has(tidyTitle(m.title)) || knownTitles.has(keyOf(e.title))) continue;
+  knownIds.add(m.id);
+  knownTitles.add(keyOf(e.title));
+  if (!REBUILD) e.added = AVAILABLE_FROM;
+  added.push(e);
 }
 
-// 2. Look up each film's collection (series), so sequels can be kept apart.
-await mapLimit(films, 8, async (f) => {
+if (!added.length && !REBUILD) {
+  console.log("No new films.");
+  process.exit(0);
+}
+
+// Each new film's collection (series), so sequels can be kept apart.
+await mapLimit(added, 8, async (f) => {
   const d = await tmdb(`movie/${f.tmdb}`);
   if (d.belongs_to_collection) f.collection = d.belongs_to_collection.id;
 });
 
-const line = (f) => {
-  const o = { title: f.title, year: f.year };
-  if (f.alts.length) o.alts = f.alts;
-  if (f.collection) o.collection = f.collection;
-  o.tmdb = f.tmdb;
-  return "  " + JSON.stringify(o) + ",";
+const ordered = (f) => {
+  const { title, year, alts, collection, tmdb: id, added: a, retired, ...rest } = f;
+  return { title, year, ...(alts?.length ? { alts } : {}), ...(collection ? { collection } : {}), tmdb: id, ...(a > 1 ? { added: a } : {}), ...(retired ? { retired } : {}), ...rest };
 };
+const all = [...current, ...added].map(ordered);
 await writeFile(
   new URL("../src/films.js", import.meta.url),
-  `// Generated by scripts/fetch-films.mjs from TMDB (themoviedb.org) on ${new Date().toISOString().slice(0, 10)}.\n` +
-    `// The ${films.length} most-voted films with >= ${MIN_VOTES} votes and a rating of >= ${MIN_RATING}.\n` +
-    `// "collection" is TMDB's series id (e.g. the Die Hard films); films in the same series never share a day.\n` +
-    `export const FILMS = [\n${films.map(line).join("\n")}\n];\n`,
+  `// Generated by scripts/fetch-films.mjs from TMDB (themoviedb.org). Last updated ${dateKey()}.\n` +
+    `// Append-only: the daily puzzles are dealt from this list, so never reorder or delete entries.\n` +
+    `// To take a film out, give it "retired": <puzzle number> instead.\n` +
+    `//   collection: TMDB series id (films in the same series never share a day)\n` +
+    `//   added:      first puzzle number the film can appear in (missing = from puzzle #1)\n` +
+    `export const FILMS = [\n${all.map((f) => "  " + JSON.stringify(f) + ",").join("\n")}\n];\n`,
 );
-console.log(`Wrote ${films.length} films to src/films.js (${films.filter((f) => f.collection).length} in a series)`);
+console.log(`${added.length} new film(s) added${REBUILD ? "" : `, available from puzzle #${AVAILABLE_FROM}`}; ${all.length} in total.`);
+for (const f of added.slice(0, 30)) console.log(`  + ${f.title} (${f.year})`);
+if (added.length > 30) console.log(`  … and ${added.length - 30} more`);

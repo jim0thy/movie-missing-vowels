@@ -5,10 +5,14 @@ Every day you get 10 popular films with the vowels, spaces and punctuation remov
 ## How it works
 
 - **Static site.** Plain HTML, CSS and ES modules, with no build step and no server.
-- **Same puzzle for everyone, like Wordle.** The films depend only on the date: there's no randomness per visitor, so everyone playing on the same day gets the same 10 films in the same order. The 10 films come from a seeded shuffle of the film pool. The pool is dealt out 10 films a day, so no film repeats until the whole pool has been used (about 70 days with the current list). After that it reshuffles. Two films from the same series (a sequel, prequel or reboot, using TMDB's collections plus a title check) never appear on the same day.
+- **Same puzzle for everyone, like Wordle.** The films depend only on the date, with no randomness per visitor, so everyone playing on the same day gets the same 10 films in the same order. Puzzle #1 was 28 November 2026.
+- **How each day's films are picked.** Every puzzle is worked out in turn from puzzle #1:
+  - Up to 2 slots go to **new releases** (this year or last) that haven't appeared yet, to keep it fresh.
+  - The rest go to the films that have gone **longest without appearing**, so every film comes round before any repeats (about 75 days at the moment, longer as the list grows).
+  - Two films from the **same series** (a sequel, prequel or reboot, using TMDB's collections plus a title check) never share a day.
 - **Resets at midnight** in the player's local time. A countdown on the results screen shows when the next puzzle unlocks, and an open page loads the new puzzle on its own.
 - **Answers.** Spaces count (`the dark knight`, not `thedarkknight`). Capitals, punctuation and accents don't matter, and `&` is read as `and`. A hyphen can be typed as nothing or as a space, so `spiderman` and `spider man` both work. A few films also accept common alternative titles, such as *Seven* for *Se7en*.
-- **Share like Wordle.** The results screen copies `MSSNG VWLS #332 7/10 ⏱ 1:42.3` with two rows of five 🟩 (correct) and ⬜ (skipped) squares.
+- **Share like Wordle.** The results screen copies `MSSNG VWLS #12 7/10 ⏱ 1:42.3` with two rows of five 🟩 (correct) and ⬜ (skipped) squares.
 - **Progress is saved** in `localStorage`. A refresh resumes where you left off and doesn't reset the clock, and a finished game shows its results until midnight.
 - Titles that come out too short to guess (*Up* → `P`) are left out of the pool.
 
@@ -24,16 +28,25 @@ npm test
 
 ## Film list
 
-`src/films.js` is generated from [TMDB](https://www.themoviedb.org/). It holds the most-voted films with at least 6,000 votes and a rating of 6.5 or more, which is about 750 films most people will have heard of. Titles use British English, and the American title is accepted too (*Philosopher's Stone* or *Sorcerer's Stone*). The original-language title is also accepted (*Amélie*'s French title, for example). Hand-written alternatives such as *Seven* for *Se7en* are kept when the list is refreshed.
+`src/films.js` is built from [TMDB](https://www.themoviedb.org/) and grows over time. It has two kinds of film:
 
-To refresh it, use either your TMDB API Read Access Token or your v3 API key. You can find both at https://www.themoviedb.org/settings/api.
+- **All-time favourites:** films with at least 6,000 votes and a rating of 6.5 or more.
+- **New releases:** films from the last two years with at least 2,000 votes and a rating of 6.5 or more.
+
+Titles use British English, and the American title is accepted too (*Philosopher's Stone* or *Sorcerer's Stone*). The original-language title is also accepted, and so are hand-written alternatives such as *Seven* for *Se7en*.
+
+**The list is append-only.** Puzzles are dealt from it, so entries are never reordered or deleted. New films are added at the end with an `added` puzzle number, which is two days ahead so no time zone is already playing that day. They can't appear before then, so past and current puzzles never change. To take a film out, give it `"retired": <puzzle number>`.
+
+**New films are added automatically.** `.github/workflows/add-new-films.yml` runs every Monday. It adds films that newly qualify, runs the tests, commits, and republishes the site. It needs a repository secret called `TMDB_TOKEN` holding your TMDB API Read Access Token (Settings → Secrets and variables → Actions). You can also run it by hand from the Actions tab.
+
+To run the update locally, use either your Read Access Token or your v3 API key. You can find both at https://www.themoviedb.org/settings/api.
 
 ```sh
 TMDB_TOKEN=your_read_access_token npm run fetch-films
-# options: -- --count 1000 --min-votes 6000 --min-rating 6.5
+# options: -- --min-votes 6000 --recent-votes 2000 --min-rating 6.5
 ```
 
-Rebuilding the list changes which films appear on which day. To refresh each film's series and alternative titles without changing the list, add `-- --keep-list`. Behind an HTTPS proxy, run with `NODE_USE_ENV_PROXY=1`.
+Behind an HTTPS proxy, run with `NODE_USE_ENV_PROXY=1`.
 
 ## Deploy
 

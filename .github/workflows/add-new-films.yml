@@ -1,0 +1,47 @@
+# Once a week, add films that have newly become popular (new releases with >= 2,000
+# TMDB votes, or any film that has passed 6,000 votes) to src/films.js, then republish
+# the site. New films become available two days later; existing puzzles never change.
+#
+# Needs a repository secret called TMDB_TOKEN holding your TMDB API Read Access Token
+# (Settings > Secrets and variables > Actions > New repository secret).
+name: Add new films
+
+on:
+  schedule:
+    - cron: "23 4 * * 1" # Mondays, 04:23 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency: add-new-films
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fetch new films from TMDB
+        run: node scripts/fetch-films.mjs
+        env:
+          TMDB_TOKEN: ${{ secrets.TMDB_TOKEN }}
+      - name: Test
+        run: npm test
+      - name: Commit and republish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet src/films.js; then
+            echo "No new films this week."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Add new films from TMDB"
+          git push
+          # Pushes made by this workflow don't trigger a Pages build on their own.
+          gh api -X POST "repos/${{ github.repository }}/pages/builds"

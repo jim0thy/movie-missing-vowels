@@ -50,7 +50,7 @@ export function preparePool(raw) {
   const seen = new Set();
   const pool = [];
   for (const f of raw) {
-    const { title, year, alts = [], collection } = Array.isArray(f) ? { title: f[0], year: f[1], alts: f[2] } : f;
+    const { title, year, alts = [], collection, added = 1, retired = Infinity } = Array.isArray(f) ? { title: f[0], year: f[1], alts: f[2] } : f;
     const key = answerForms(title)[0];
     if (seen.has(key)) continue;
     seen.add(key);
@@ -58,7 +58,7 @@ export function preparePool(raw) {
     if (masked.length < MIN_CONSONANTS) continue;
     const series = [`t:${seriesName(title)}`];
     if (collection) series.push(`c:${collection}`);
-    pool.push({ title, year, alts, masked, series });
+    pool.push({ title, year, alts, masked, series, added, retired });
   }
   return pool;
 }
@@ -91,54 +91,72 @@ export function dateKey(d = new Date()) {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
-const EPOCH = Date.UTC(2026, 0, 1);
+/** Puzzle #1 was the launch day. */
+const EPOCH = Date.UTC(2026, 10, 28);
+const DAY_MS = 86400000;
 
-/** Puzzle number: 1 on 2026-01-01, increasing by one each day. */
+/** Puzzle number for a "YYYY-MM-DD" date: 1 on launch day, increasing by one each day. */
 export function dayNumber(key) {
   const [y, m, d] = key.split("-").map(Number);
-  return Math.round((Date.UTC(y, m - 1, d) - EPOCH) / 86400000) + 1;
+  return Math.round((Date.UTC(y, m - 1, d) - EPOCH) / DAY_MS) + 1;
 }
 
+const yearOfPuzzle = (n) => new Date(EPOCH + (n - 1) * DAY_MS).getUTCFullYear();
+
+/** New releases (this year or last) that haven't appeared yet get up to this many slots a day. */
+export const DEBUTS_PER_DAY = 2;
+
 /**
- * Deal one cycle's shuffled pool into days of 10. A film from a series already in that
- * day (a sequel, prequel or reboot) waits for the next day that has no film from its series.
+ * Deal puzzle n. Every puzzle is worked out in turn from puzzle #1, so the result only
+ * depends on the films available up to that day. Films added later (with a future
+ * "added" number) can't change puzzles that have already happened.
+ *
+ * - Up to DEBUTS_PER_DAY slots go to new releases that haven't been used yet, to keep it fresh.
+ * - The rest go to the films that have gone longest without appearing (never-used first),
+ *   so every film comes round before any repeats.
+ * - No two films from the same series share a day.
  */
-function dealCycle(order, days) {
-  const remaining = order.slice();
-  const out = [];
-  for (let d = 0; d < days; d++) {
-    const day = [];
-    const used = new Set();
-    for (let i = 0; i < remaining.length && day.length < FILMS_PER_DAY; i++) {
-      const f = remaining[i];
-      if (f.series.some((s) => used.has(s))) continue;
-      f.series.forEach((s) => used.add(s));
-      day.push(f);
-      remaining.splice(i--, 1);
-    }
-    // Only possible at the very end of a cycle: top up with whatever is left.
-    while (day.length < FILMS_PER_DAY && remaining.length) day.push(remaining.shift());
-    out.push(day);
+function dealDay(pool, n, lastUsed) {
+  const rand = mulberry32(0x5eed ^ Math.imul(n, 0x9e3779b1));
+  const avail = [];
+  for (const f of pool) if (f.added <= n && n < f.retired) avail.push({ f, r: rand(), u: lastUsed.get(f) ?? 0 });
+  const picked = [];
+  const series = new Set();
+  const take = (f) => {
+    if (picked.includes(f) || f.series.some((s) => series.has(s))) return;
+    picked.push(f);
+    f.series.forEach((s) => series.add(s));
+  };
+
+  const year = yearOfPuzzle(n);
+  const debuts = avail.filter((x) => x.u === 0 && x.f.year >= year - 1).sort((a, b) => a.r - b.r);
+  for (const x of debuts) { if (picked.length >= DEBUTS_PER_DAY) break; take(x.f); }
+
+  // Only the films that have gone longest without appearing can be picked, so sort just those.
+  const us = [...new Set(avail.map((x) => x.u))].sort((a, b) => a - b);
+  for (const u of us) {
+    if (picked.length >= FILMS_PER_DAY) break;
+    const group = avail.filter((x) => x.u === u).sort((a, b) => a.r - b.r);
+    for (const x of group) { if (picked.length >= FILMS_PER_DAY) break; take(x.f); }
   }
-  return out;
+
+  for (const f of picked) lastUsed.set(f, n);
+  return shuffled(picked, Math.floor(rand() * 2 ** 32));
 }
 
-const cycleCache = new WeakMap();
+const schedules = new WeakMap();
 
-/**
- * The 10 films for a given date. The pool is shuffled once per "cycle" and dealt out
- * 10 a day, so no film repeats until the whole pool has been used, and no day has
- * two films from the same series.
- */
+/** The films for puzzle number n (n >= 1). */
+export function puzzle(pool, n) {
+  let s = schedules.get(pool);
+  if (!s) schedules.set(pool, (s = { days: [null], lastUsed: new Map() }));
+  while (s.days.length <= n) s.days.push(dealDay(pool, s.days.length, s.lastUsed));
+  return s.days[n];
+}
+
+/** The 10 films for a "YYYY-MM-DD" date. */
 export function filmsForDay(pool, key) {
-  const perCycle = Math.floor(pool.length / FILMS_PER_DAY);
-  const n = dayNumber(key) - 1;
-  const cycle = Math.floor(n / perCycle);
-  const slot = ((n % perCycle) + perCycle) % perCycle;
-  if (!cycleCache.has(pool)) cycleCache.set(pool, new Map());
-  const cache = cycleCache.get(pool);
-  if (!cache.has(cycle)) cache.set(cycle, dealCycle(shuffled(pool, 0x5eed + cycle * 7919), perCycle));
-  return cache.get(cycle)[slot];
+  return puzzle(pool, Math.max(1, dayNumber(key)));
 }
 
 /** 83_400 ms -> "1:23.4" */
