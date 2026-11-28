@@ -9,7 +9,8 @@
   --good: #1f8a4c;
   --good-bg: #e4f4ea;
   --bad: #b42318;
-  --bad-bg: #fbe9e7;
+  --miss: #8a847c;
+  --miss-bg: #eeebe6;
   --pip: #e3ddd4;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 4px 16px rgb(0 0 0 / 0.05);
 }
@@ -25,7 +26,8 @@
     --good: #4cc77f;
     --good-bg: #17301f;
     --bad: #ff7b6b;
-    --bad-bg: #3a1c18;
+    --miss: #8f8981;
+    --miss-bg: #262422;
     --pip: #34302c;
     --shadow: none;
   }
@@ -112,7 +114,7 @@ main { max-width: 560px; margin: 0 auto; }
 .pips { display: flex; gap: 6px; list-style: none; padding: 0; margin: 0 0 14px; }
 .pips li { flex: 1; height: 6px; border-radius: 3px; background: var(--pip); }
 .pips li.correct { background: var(--good); }
-.pips li.skipped { background: var(--bad); }
+.pips li.skipped { background: var(--miss); }
 .pips li.current { background: var(--accent); opacity: 0.5; }
 
 .film-timer {
@@ -135,6 +137,7 @@ input[type="text"] {
 .actions { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; margin-top: 10px; }
 .feedback { min-height: 1.5em; margin: 12px 0 0; text-align: center; font-weight: 600; }
 .feedback.bad { color: var(--bad); }
+.feedback.missed { color: var(--muted); }
 .feedback.good { color: var(--good); }
 
 .shake { animation: shake 0.35s; }
@@ -164,12 +167,12 @@ input[type="text"] {
   border-radius: 12px;
   padding: 12px 14px;
 }
-.result-list li.skipped { border-left-color: var(--bad); background: var(--bad-bg); }
+.result-list li.skipped { border-left-color: var(--miss); background: var(--miss-bg); }
 .result-list .icon { font-size: 1.1rem; }
 .result-list .title { font-weight: 600; }
 .result-list .year { color: var(--muted); font-weight: 400; }
 .result-list .masked { font-size: 0.85rem; color: var(--muted); display: block; }
-.result-list .missed-tag { color: var(--bad); font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+.result-list .missed-tag { color: var(--miss); font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
 .result-list .time { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 0.95rem; }
 .next { text-align: center; color: var(--muted); }
 .next strong { color: var(--text); font-variant-numeric: tabular-nums; }

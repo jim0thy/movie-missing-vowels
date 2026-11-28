@@ -89,7 +89,7 @@ function advance(status) {
   state.filmStart = null;
   save();
   if (status === "correct") feedback(`✓ ${film.title}`, "good");
-  else feedback(`Skipped: it was ${film.title}`, "bad");
+  else feedback(`Skipped: it was ${film.title}`, "missed");
   showFilm();
 }
 
@@ -123,7 +123,7 @@ function finish() {
     const li = document.createElement("li");
     li.className = r.status;
     li.innerHTML = `
-      <span class="icon">${r.status === "correct" ? "✅" : "❌"}</span>
+      <span class="icon">${r.status === "correct" ? "✅" : "⬜"}</span>
       <span>
         <span class="masked"></span>
         <span class="title"></span> <span class="year">(${f.year})</span>
