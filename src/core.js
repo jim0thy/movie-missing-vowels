@@ -31,17 +31,34 @@ export function isCorrect(guess, film) {
   return [film.title, ...film.alts].some((t) => answerForms(t).some((a) => guesses.includes(a)));
 }
 
-/** Turn the raw [title, year, alts?] list into unique, playable film objects. */
+/**
+ * A rough series name taken from the title, as a backstop for series TMDB splits into
+ * separate collections: "Spider-Man: No Way Home", "Toy Story 4", "Home Alone 2: Lost in
+ * New York", "The Batman" -> "spiderman", "toystory", "homealone", "batman".
+ */
+export function seriesName(title) {
+  return stripAccents(title)
+    .toLowerCase()
+    .replace(/^the\s+/, "")
+    .split(":")[0]
+    .replace(/\s+(part|chapter|vol\.?|volume)?\s*([0-9]+|[ivx]+)$/, "")
+    .replace(/[^a-z0-9]/g, "");
+}
+
+/** Turn the raw film list into unique, playable film objects. */
 export function preparePool(raw) {
   const seen = new Set();
   const pool = [];
-  for (const [title, year, alts = []] of raw) {
+  for (const f of raw) {
+    const { title, year, alts = [], collection } = Array.isArray(f) ? { title: f[0], year: f[1], alts: f[2] } : f;
     const key = answerForms(title)[0];
     if (seen.has(key)) continue;
     seen.add(key);
     const masked = removeVowels(title);
     if (masked.length < MIN_CONSONANTS) continue;
-    pool.push({ title, year, alts, masked });
+    const series = [`t:${seriesName(title)}`];
+    if (collection) series.push(`c:${collection}`);
+    pool.push({ title, year, alts, masked, series });
   }
   return pool;
 }
@@ -83,16 +100,45 @@ export function dayNumber(key) {
 }
 
 /**
+ * Deal one cycle's shuffled pool into days of 10. A film from a series already in that
+ * day (a sequel, prequel or reboot) waits for the next day that has no film from its series.
+ */
+function dealCycle(order, days) {
+  const remaining = order.slice();
+  const out = [];
+  for (let d = 0; d < days; d++) {
+    const day = [];
+    const used = new Set();
+    for (let i = 0; i < remaining.length && day.length < FILMS_PER_DAY; i++) {
+      const f = remaining[i];
+      if (f.series.some((s) => used.has(s))) continue;
+      f.series.forEach((s) => used.add(s));
+      day.push(f);
+      remaining.splice(i--, 1);
+    }
+    // Only possible at the very end of a cycle: top up with whatever is left.
+    while (day.length < FILMS_PER_DAY && remaining.length) day.push(remaining.shift());
+    out.push(day);
+  }
+  return out;
+}
+
+const cycleCache = new WeakMap();
+
+/**
  * The 10 films for a given date. The pool is shuffled once per "cycle" and dealt out
- * 10 a day, so no film repeats until the whole pool has been used.
+ * 10 a day, so no film repeats until the whole pool has been used, and no day has
+ * two films from the same series.
  */
 export function filmsForDay(pool, key) {
   const perCycle = Math.floor(pool.length / FILMS_PER_DAY);
   const n = dayNumber(key) - 1;
   const cycle = Math.floor(n / perCycle);
   const slot = ((n % perCycle) + perCycle) % perCycle;
-  const order = shuffled(pool, 0x5eed + cycle * 7919);
-  return order.slice(slot * FILMS_PER_DAY, slot * FILMS_PER_DAY + FILMS_PER_DAY);
+  if (!cycleCache.has(pool)) cycleCache.set(pool, new Map());
+  const cache = cycleCache.get(pool);
+  if (!cache.has(cycle)) cache.set(cycle, dealCycle(shuffled(pool, 0x5eed + cycle * 7919), perCycle));
+  return cache.get(cycle)[slot];
 }
 
 /** 83_400 ms -> "1:23.4" */

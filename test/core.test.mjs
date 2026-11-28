@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { FILMS } from "../src/films.js";
-import { removeVowels, isCorrect, preparePool, filmsForDay, formatTime, dayNumber } from "../src/core.js";
+import { removeVowels, isCorrect, preparePool, filmsForDay, formatTime, dayNumber, seriesName, dateKey } from "../src/core.js";
 
 const film = (title, alts = []) => ({ title, alts });
 
@@ -59,6 +59,32 @@ test("each day has 10 distinct films, stable, and no repeats within a cycle", ()
       seen.add(f.title);
     }
   }
+});
+
+test("series names catch sequels TMDB files separately", () => {
+  assert.equal(seriesName("Spider-Man"), seriesName("Spider-Man: No Way Home"));
+  assert.equal(seriesName("Home Alone"), seriesName("Home Alone 2: Lost in New York"));
+  assert.equal(seriesName("Batman"), seriesName("The Batman"));
+  assert.equal(seriesName("The Godfather"), seriesName("The Godfather Part II"));
+  assert.equal(seriesName("Kill Bill: Vol. 1"), seriesName("Kill Bill: Vol. 2"));
+  assert.equal(seriesName("Frozen"), seriesName("Frozen II"));
+  assert.notEqual(seriesName("Rush"), seriesName("Rush Hour"));
+});
+
+test("no day has two films from the same series", () => {
+  const pool = preparePool(FILMS);
+  for (let i = 0; i < 400; i++) {
+    const key = dateKey(new Date(2026, 0, 1 + i));
+    const used = new Set();
+    for (const f of filmsForDay(pool, key)) {
+      for (const s of f.series) {
+        assert.ok(!used.has(s), `${key}: two films from series ${s}`);
+        used.add(s);
+      }
+    }
+  }
+  const dieHard = pool.filter((f) => /^Die Hard/.test(f.title));
+  assert.ok(dieHard.length >= 2 && new Set(dieHard.map((f) => f.series.find((s) => s.startsWith("c:")))).size === 1);
 });
 
 test("helpers", () => {

@@ -5,7 +5,7 @@ Every day you get 10 popular films with the vowels, spaces and punctuation remov
 ## How it works
 
 - **Static site.** Plain HTML, CSS and ES modules, with no build step and no server.
-- **Same puzzle for everyone, like Wordle.** The films depend only on the date: there's no randomness per visitor, so everyone playing on the same day gets the same 10 films in the same order. The 10 films come from a seeded shuffle of the film pool. The pool is dealt out 10 films a day, so no film repeats until the whole pool has been used (about 70 days with the current list). After that it reshuffles.
+- **Same puzzle for everyone, like Wordle.** The films depend only on the date: there's no randomness per visitor, so everyone playing on the same day gets the same 10 films in the same order. The 10 films come from a seeded shuffle of the film pool. The pool is dealt out 10 films a day, so no film repeats until the whole pool has been used (about 70 days with the current list). After that it reshuffles. Two films from the same series (a sequel, prequel or reboot, using TMDB's collections plus a title check) never appear on the same day.
 - **Resets at midnight** in the player's local time. A countdown on the results screen shows when the next puzzle unlocks, and an open page loads the new puzzle on its own.
 - **Answers.** Spaces count (`the dark knight`, not `thedarkknight`). Capitals, punctuation and accents don't matter, and `&` is read as `and`. A hyphen can be typed as nothing or as a space, so `spiderman` and `spider man` both work. A few films also accept common alternative titles, such as *Seven* for *Se7en*.
 - **Share like Wordle.** The results screen copies `MSSNG VWLS #332 7/10 ⏱ 1:42.3` with two rows of five 🟩 (correct) and ⬜ (skipped) squares.
@@ -33,7 +33,7 @@ TMDB_TOKEN=your_read_access_token npm run fetch-films
 # options: -- --count 1000 --min-votes 6000 --min-rating 6.5
 ```
 
-Refreshing the list changes which films appear on which day, so do it before launch or rarely after that.
+Rebuilding the list changes which films appear on which day. To refresh each film's series and alternative titles without changing the list, add `-- --keep-list`. Behind an HTTPS proxy, run with `NODE_USE_ENV_PROXY=1`.
 
 ## Deploy
 
