@@ -1,4 +1,4 @@
-# MSSNG VWLS: a daily film quiz
+# Missing Movie Vowels (MSSNG MV VWLS): a daily film quiz
 
 Every day you get 10 popular films with the vowels, spaces and punctuation removed (`THDRKKNGHT`). Type the full title to move on, or skip it. Each film is timed, and at the end you see your score, the films you missed, the time for each film and your total time.
 
@@ -15,7 +15,7 @@ Every day you get 10 popular films with the vowels, spaces and punctuation remov
 - **Film links.** Each title on the results screen links to the film's Letterboxd page, using its TMDB ID.
 - **Results like Letterboxd reviews.** Each film is laid out like a Letterboxd review: a green or white dot with the clue, the title and year, the TMDB rating as stars, "Got it in…" or "Skipped after…" in small grey type, and the poster on the right, at full brightness. Poster images load from `image.tmdb.org`.
 - **Ratings.** Each film on the results screen shows its TMDB rating out of 5 (for example ★ 3.9), to match the star ratings people know from Letterboxd. Letterboxd's own ratings aren't available: their API isn't open to personal projects, and their terms forbid scraping. The weekly update refreshes ratings, which never affect which films appear.
-- **Share like Wordle.** The results screen copies `MSSNG VWLS #12 7/10`, then `⏱ 01:42.3` on the next line, with two rows of five 🟩 (correct) and ⬜ (skipped) squares.
+- **Share like Wordle.** The results screen copies `MSSNG MV VWLS #12 7/10`, then `⏱ 01:42.3` on the next line, with two rows of five 🟩 (correct) and ⬜ (skipped) squares.
 - **Progress is saved** in `localStorage`. A refresh resumes where you left off and doesn't reset the clock, and a finished game shows its results until midnight.
 - Titles that come out too short to guess (*Up* → `P`) are left out of the pool.
 
