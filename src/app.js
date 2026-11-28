@@ -203,7 +203,7 @@ function finish() {
     li.className = r.status;
     // Laid out like a Letterboxd review: outcome where the reviewer would be, then the
     // title and year, the clue, and the rating; poster on the right.
-    const outcome = r.status === "correct" ? `Guessed in ${formatTime(r.ms)}` : `Skipped after ${formatTime(r.ms)}`;
+    const outcome = r.status === "correct" ? `Got it in ${formatTime(r.ms)}` : `Skipped after ${formatTime(r.ms)}`;
     li.innerHTML = `
       <div class="review">
         <p class="outcome"><span class="dot" aria-hidden="true"></span>${outcome}</p>
