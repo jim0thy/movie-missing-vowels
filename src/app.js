@@ -49,7 +49,7 @@ function show(name) {
   for (const s of ["intro", "play", "results"]) $(`screen-${s}`).hidden = s !== name;
 }
 
-$("puzzle-label").textContent = `Puzzle ${puzzleNo}`;
+$("puzzle-label").textContent = `#${puzzleNo}`;
 
 /**
  * Show a clue on the screen as large as it will comfortably fit. Long clues are split
