@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Missing Vowels: Films</title>
+  <meta name="description" content="A daily film quiz: ten movie titles with the vowels taken out. How fast can you name them?" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="top">
+    <h1 class="logo">MSSNG VWLS</h1>
+    <p class="sub">Daily film quiz · <span id="puzzle-label"></span></p>
+  </header>
+
+  <main>
+    <!-- Intro -->
+    <section id="screen-intro" class="screen" hidden>
+      <div class="card">
+        <p class="lead">Ten popular films. Every vowel has been removed.</p>
+        <p class="example"><span class="masked">TH DRK KNGHT</span> <span class="arrow">→</span> The Dark Knight</p>
+        <ul class="rules">
+          <li>Type the full title to move on, or skip it.</li>
+          <li>Capitals and punctuation don't matter.</li>
+          <li>You're timed on every film, so be quick.</li>
+          <li>New films every day at midnight.</li>
+        </ul>
+        <button id="start-btn" class="btn primary big">Start</button>
+      </div>
+    </section>
+
+    <!-- Play -->
+    <section id="screen-play" class="screen" hidden>
+      <div class="status-bar">
+        <span id="progress" class="pill"></span>
+        <span class="pill timer" title="Total time">⏱ <span id="total-timer">0:00.0</span></span>
+      </div>
+      <ol id="pips" class="pips" aria-hidden="true"></ol>
+      <div class="card play-card">
+        <p class="film-timer" id="film-timer">0:00.0</p>
+        <p id="masked-title" class="masked big-masked" aria-live="polite"></p>
+        <form id="guess-form" autocomplete="off">
+          <input id="guess-input" type="text" placeholder="Type the film title…" aria-label="Your guess"
+                 autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" />
+          <div class="actions">
+            <button type="submit" class="btn primary">Guess</button>
+            <button type="button" id="skip-btn" class="btn ghost">Skip</button>
+          </div>
+        </form>
+        <p id="feedback" class="feedback" aria-live="assertive"></p>
+      </div>
+    </section>
+
+    <!-- Results -->
+    <section id="screen-results" class="screen" hidden>
+      <div class="card results-card">
+        <p class="score"><span id="score"></span><span class="out-of">/10</span></p>
+        <p class="total">Total time <strong id="total-time"></strong></p>
+        <button id="share-btn" class="btn primary">Share result</button>
+        <p id="share-msg" class="share-msg" aria-live="polite"></p>
+      </div>
+      <ol id="result-list" class="result-list"></ol>
+      <p class="next">Next puzzle in <strong id="countdown"></strong></p>
+    </section>
+  </main>
+
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
