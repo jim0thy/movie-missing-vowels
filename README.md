@@ -13,7 +13,7 @@ Every day you get 10 popular films with the vowels, spaces and punctuation remov
 - **Resets at midnight** in the player's local time. A countdown on the results screen shows when the next puzzle unlocks, and an open page loads the new puzzle on its own.
 - **Answers.** Spaces count (`the dark knight`, not `thedarkknight`). Capitals, punctuation and accents don't matter, and `&` is read as `and`. A hyphen can be typed as nothing or as a space, so `spiderman` and `spider man` both work. A few films also accept common alternative titles, such as *Seven* for *Se7en*.
 - **Film links.** Each title on the results screen links to the film's Letterboxd page, using its TMDB ID.
-- **Share like Wordle.** The results screen copies `MSSNG VWLS #12 7/10 ⏱ 1:42.3` with two rows of five 🟩 (correct) and ⬜ (skipped) squares.
+- **Share like Wordle.** The results screen copies `MSSNG VWLS #12 7/10`, then `⏱ 1:42.3` on the next line, with two rows of five 🟩 (correct) and ⬜ (skipped) squares.
 - **Progress is saved** in `localStorage`. A refresh resumes where you left off and doesn't reset the clock, and a finished game shows its results until midnight.
 - Titles that come out too short to guess (*Up* → `P`) are left out of the pool.
 

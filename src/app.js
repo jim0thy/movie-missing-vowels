@@ -224,7 +224,7 @@ function shareText() {
   const score = state.results.filter((r) => r.status === "correct").length;
   const squares = state.results.map((r) => (r.status === "correct" ? "🟩" : "⬜"));
   const grid = `${squares.slice(0, 5).join("")}\n${squares.slice(5).join("")}`;
-  return `MSSNG VWLS #${puzzleNo} ${score}/10 ⏱ ${formatTime(completedMs())}\n${grid}\n${location.href.split(/[?#]/)[0]}`;
+  return `MSSNG VWLS #${puzzleNo} ${score}/10\n⏱ ${formatTime(completedMs())}\n${grid}\n${location.href.split(/[?#]/)[0]}`;
 }
 
 $("share-btn").addEventListener("click", async () => {
