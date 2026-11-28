@@ -252,8 +252,8 @@ button, input { font: inherit; }
   text-underline-offset: 3px;
 }
 .result-list .title:hover { text-decoration-color: var(--text); }
-.result-list .year { color: var(--dusk); }
-.result-list .rating { color: var(--dusk); font-size: 0.92rem; white-space: nowrap; }
+.result-list .meta { display: flex; gap: 12px; margin-top: 2px; color: var(--dusk); font-size: 0.92rem; }
+.result-list .rating { white-space: nowrap; }
 .result-list .star { color: var(--star); }
 .result-list .clue-small {
   display: block;
