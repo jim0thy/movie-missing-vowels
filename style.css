@@ -156,8 +156,9 @@ button, input { font: inherit; }
   from { color: var(--screen); -webkit-text-stroke-color: transparent; }
   to { color: transparent; -webkit-text-stroke-color: var(--dusk); }
 }
-/* The header logo would repeat the title card, so hide it on the intro. */
-body[data-screen="intro"] .top .logo { visibility: hidden; }
+/* The header (logo and puzzle number) only appears once the game starts. */
+body[data-screen="intro"] .top { display: none; }
+.intro { padding-top: 28px; }
 .intro-title {
   font-size: 1.75rem;
   line-height: 1.15;
