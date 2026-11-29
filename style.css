@@ -133,10 +133,29 @@ button, input { font: inherit; }
 }
 
 /* ---------- intro ---------- */
-.intro .screen { margin-top: 8px; }
-/* The title card: a taller "flat" (1.85:1) screen with the logo projected on it. */
-.screen.title-card { aspect-ratio: 1.85 / 1; padding: 18px; }
-.title-card .clue { margin: 0; line-height: 1.12; letter-spacing: 0.12em; }
+/* The wordmark: the name with its vowels emptied out, which is the game itself. */
+.wordmark {
+  margin: 4px 0 0;
+  font-family: var(--screen-font);
+  font-weight: 700;
+  /* "MISSING" is 7 characters wide; fill the column, up to 84px. */
+  font-size: min(84px, calc((100vw - 32px) / 4.55));
+  line-height: 0.92;
+  letter-spacing: 0.04em;
+  color: var(--screen);
+  text-shadow: 0 0 28px rgb(238 241 245 / 0.22);
+}
+.wordmark .word { display: block; }
+.wordmark .v {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--dusk);
+  text-shadow: none;
+  animation: vowel-out 0.9s 0.5s ease-in both;
+}
+@keyframes vowel-out {
+  from { color: var(--screen); -webkit-text-stroke-color: transparent; }
+  to { color: transparent; -webkit-text-stroke-color: var(--dusk); }
+}
 /* The header logo would repeat the title card, so hide it on the intro. */
 body[data-screen="intro"] .top .logo { visibility: hidden; }
 .intro-title {
