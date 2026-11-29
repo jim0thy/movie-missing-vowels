@@ -47,6 +47,7 @@ const state = load();
 // ---- screens ----
 function show(name) {
   for (const s of ["intro", "play", "results"]) $(`screen-${s}`).hidden = s !== name;
+  document.body.dataset.screen = name;
 }
 
 $("puzzle-label").textContent = `#${puzzleNo}`;
@@ -83,11 +84,23 @@ function fitClue(el, text) {
   el.style.fontSize = `${Math.max(18, Math.floor(best.size))}px`;
   el.replaceChildren(...parts.map((t) => Object.assign(document.createElement("span"), { className: "line", textContent: t })));
 }
+/** The intro's title card: the logo on the screen, one word per line, as large as fits. */
+function fitLogo(el, words) {
+  const screen = el.parentElement;
+  const cs = getComputedStyle(screen);
+  const w = screen.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const h = screen.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  const longest = Math.max(...words.map((t) => t.length));
+  const size = Math.min(72, w / (longest * CHAR_EM), h / (words.length * LINE));
+  el.style.fontSize = `${Math.floor(size)}px`;
+  el.replaceChildren(...words.map((t) => Object.assign(document.createElement("span"), { className: "line", textContent: t })));
+}
+const LOGO = ["MSSNG", "MV", "VWLS"];
+
 addEventListener("resize", () => {
-  for (const id of ["intro-clue", "masked-title"]) {
-    const el = $(id);
-    if (el.dataset.text && el.offsetParent) fitClue(el, el.dataset.text);
-  }
+  const clue = $("masked-title");
+  if (clue.dataset.text && clue.offsetParent) fitClue(clue, clue.dataset.text);
+  if ($("intro-logo").offsetParent) fitLogo($("intro-logo"), LOGO);
 });
 
 // ---- play ----
@@ -278,4 +291,4 @@ setInterval(() => {
 // ---- boot ----
 if (state.results.length >= FILMS_PER_DAY) finish();
 else if (state.results.length > 0 || state.filmStart) showFilm();
-else { show("intro"); fitClue($("intro-clue"), "THDRKKNGHT"); }
+else { show("intro"); fitLogo($("intro-logo"), LOGO); }
