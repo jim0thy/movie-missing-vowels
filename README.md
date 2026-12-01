@@ -10,13 +10,13 @@ Every day you get 10 popular films with the vowels, spaces and punctuation remov
   - Up to 2 slots go to **new releases** (this year or last) that haven't appeared yet, to keep it fresh.
   - The rest go to the films that have gone **longest without appearing**, so every film comes round before any repeats (about 75 days at the moment, longer as the list grows).
   - Two films from the **same series** (a sequel, prequel or reboot, using TMDB's collections plus a title check) never share a day.
-- **Resets at midnight** in the player's local time. A countdown on the results screen shows when the next puzzle unlocks, and an open page loads the new puzzle on its own.
+- **New films at 9pm** every evening, in the player's local time. (The puzzle dated tomorrow starts at 9pm tonight.) A countdown on the results screen shows when the next puzzle unlocks, and an open page loads the new puzzle on its own.
 - **Answers.** Spaces count (`the dark knight`, not `thedarkknight`). Capitals, punctuation and accents don't matter, and `&` is read as `and`. A hyphen can be typed as nothing or as a space, so `spiderman` and `spider man` both work. A few films also accept common alternative titles, such as *Seven* for *Se7en*.
 - **Film links.** Each title on the results screen links to the film's Letterboxd page, using its TMDB ID.
 - **Results like Letterboxd reviews.** Each film is laid out like a Letterboxd review: a green or white dot with the clue, the title and year, the TMDB rating as stars, "Got it in…" or "Skipped after…" in small grey type, and the poster on the right, at full brightness. Poster images load from `image.tmdb.org`.
 - **Ratings.** Each film on the results screen shows its TMDB rating out of 5 (for example ★ 3.9), to match the star ratings people know from Letterboxd. Letterboxd's own ratings aren't available: their API isn't open to personal projects, and their terms forbid scraping. The weekly update refreshes ratings, which never affect which films appear.
 - **Share like Wordle.** The results screen copies `MSSNG MV VWLS #12 7/10`, then `⏱ 01:42.3` on the next line, with two rows of five 🟩 (correct) and ⬜ (skipped) squares.
-- **Progress is saved** in `localStorage`. A refresh resumes where you left off and doesn't reset the clock, and a finished game shows its results until midnight.
+- **Progress is saved** in `localStorage`. A refresh resumes where you left off and doesn't reset the clock, and a finished game shows its results until 9pm.
 - Titles that come out too short to guess (*Up* → `P`) are left out of the pool.
 
 ## Run locally

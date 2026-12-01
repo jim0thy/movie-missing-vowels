@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { FILMS } from "../src/films.js";
-import { removeVowels, isCorrect, preparePool, filmsForDay, puzzle, formatTime, dayNumber, seriesName, dateKey, filmUrl } from "../src/core.js";
+import { removeVowels, isCorrect, preparePool, filmsForDay, puzzle, formatTime, dayNumber, seriesName, dateKey, filmUrl, puzzleDateKey, msUntilNextPuzzle } from "../src/core.js";
 
 const film = (title, alts = []) => ({ title, alts });
 
@@ -140,4 +140,13 @@ test("every film has a TMDB star rating out of 5", () => {
 
 test("every film has a poster", () => {
   for (const f of preparePool(FILMS)) assert.match(f.poster ?? "", /^\/\w+\.(jpg|png)$/, f.title);
+});
+
+test("a new puzzle starts at 9pm local time", () => {
+  assert.equal(puzzleDateKey(new Date(2026, 11, 1, 20, 59, 59)), "2026-12-01");
+  assert.equal(puzzleDateKey(new Date(2026, 11, 1, 21, 0, 0)), "2026-12-02");
+  assert.equal(puzzleDateKey(new Date(2026, 11, 31, 22, 0)), "2027-01-01");
+  assert.equal(puzzleDateKey(new Date(2026, 11, 2, 0, 30)), "2026-12-02");
+  assert.equal(msUntilNextPuzzle(new Date(2026, 11, 1, 20, 0)), 3600_000);
+  assert.equal(msUntilNextPuzzle(new Date(2026, 11, 1, 21, 0)), 24 * 3600_000);
 });

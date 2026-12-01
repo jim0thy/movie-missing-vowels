@@ -10,14 +10,14 @@ if (!document.documentElement.dataset.v) {
 const v = new URL(import.meta.url).search;
 const { FILMS } = await import(`./films.js${v}`);
 const {
-  FILMS_PER_DAY, preparePool, filmsForDay, dateKey, dayNumber,
-  isCorrect, formatTime, msUntilMidnight, filmUrl, posterUrl,
+  FILMS_PER_DAY, preparePool, filmsForDay, puzzleDateKey, dayNumber,
+  isCorrect, formatTime, msUntilNextPuzzle, filmUrl, posterUrl,
 } = await import(`./core.js${v}`);
 
 const $ = (id) => document.getElementById(id);
 const STORAGE_PREFIX = "mssng-vwls:";
 
-const today = dateKey();
+const today = puzzleDateKey();
 const puzzleNo = dayNumber(today);
 const films = filmsForDay(preparePool(FILMS), today);
 
@@ -120,7 +120,7 @@ function showFilm() {
   screen.classList.remove("solved", "flicker");
   const input = $("guess-input");
   input.value = "";
-  input.disabled = false;
+  input.readOnly = false;
   input.classList.remove("wrong");
   renderPips();
   tick();
@@ -130,7 +130,7 @@ function showFilm() {
   fitClue($("masked-title"), films[i].masked);
   void screen.offsetWidth;
   screen.classList.add("flicker");
-  $("guess-input").focus();
+  input.focus({ preventScroll: true });
 }
 
 function feedback(kind, text, title = "") {
@@ -159,7 +159,9 @@ function advance(status) {
   // Correct: light the screen green for a moment, then move on. The clock is already stopped.
   feedback("good", "Correct: ", film.title);
   advancing = true;
-  $("guess-input").disabled = true;
+  // Read-only rather than disabled: a disabled box loses focus, and on phones the
+  // keyboard then closes and can't be reopened without another tap.
+  $("guess-input").readOnly = true;
   $("play-screen").classList.add("solved");
   setTimeout(() => { advancing = false; showFilm(); }, 650);
 }
@@ -170,6 +172,7 @@ $("guess-form").addEventListener("submit", (e) => {
   const guess = input.value.trim();
   if (!guess) return;
   if (advancing) return;
+  input.focus({ preventScroll: true }); // in case the Guess button was tapped
   if (isCorrect(guess, films[currentIndex()])) return advance("correct");
   state.wrong++;
   save();
@@ -179,7 +182,9 @@ $("guess-form").addEventListener("submit", (e) => {
   input.select();
 });
 
-$("skip-btn").addEventListener("click", () => { advance("skipped"); $("guess-input").focus(); });
+$("skip-btn").addEventListener("click", () => { advance("skipped"); $("guess-input").focus({ preventScroll: true }); });
+// Tapping Guess or Skip shouldn't move focus off the answer box (and close the phone keyboard).
+for (const b of document.querySelectorAll("#guess-form button")) b.addEventListener("pointerdown", (e) => e.preventDefault());
 $("guess-input").addEventListener("input", (e) => e.target.classList.remove("wrong"));
 $("start-btn").addEventListener("click", showFilm);
 
@@ -256,20 +261,20 @@ $("share-btn").addEventListener("click", async () => {
   }
 });
 
-// ---- midnight reset ----
+// ---- 9pm reset ----
 function startCountdown() {
   const update = () => {
-    const ms = msUntilMidnight();
+    const ms = msUntilNextPuzzle();
     const h = Math.floor(ms / 3600000), m = Math.floor(ms / 60000) % 60, s = Math.floor(ms / 1000) % 60;
     $("countdown").textContent = h ? `${h}h ${m}m` : m ? `${m}m ${s}s` : `${s}s`;
   };
   update();
   setInterval(update, 1000);
 }
-// If the page stays open past midnight on the intro or results screen, load the new puzzle.
+// If the page stays open past 9pm on the intro or results screen, load the new puzzle.
 // (A game in progress is allowed to finish.)
 setInterval(() => {
-  if (dateKey() !== today && (state.results.length === 0 || state.results.length >= FILMS_PER_DAY) && !state.filmStart) {
+  if (puzzleDateKey() !== today && (state.results.length === 0 || state.results.length >= FILMS_PER_DAY) && !state.filmStart) {
     location.reload();
   }
 }, 15000);
