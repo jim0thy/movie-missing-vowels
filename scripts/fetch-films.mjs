@@ -24,7 +24,7 @@
 
 import { writeFile } from "node:fs/promises";
 import { FILMS as CURRENT } from "../src/films.js";
-import { dayNumber, dateKey } from "../src/core.js";
+import { dayNumber, dateKey, hasRomanNumeral } from "../src/core.js";
 
 const token = process.env.TMDB_TOKEN;
 const apiKey = process.env.TMDB_API_KEY;
@@ -121,6 +121,7 @@ for (const m of candidates) {
   if (!m.release_date || knownIds.has(m.id)) continue;
   const e = toEntry(m);
   if (!latin(e.title) || EXCLUDE.has(tidyTitle(m.title)) || knownTitles.has(keyOf(e.title))) continue;
+  if (hasRomanNumeral(e.title)) continue; // "Frozen II" would show the same clue as "Frozen"
   knownIds.add(m.id);
   knownTitles.add(keyOf(e.title));
   if (!REBUILD) e.added = AVAILABLE_FROM;

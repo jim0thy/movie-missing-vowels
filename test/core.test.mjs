@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { FILMS } from "../src/films.js";
-import { removeVowels, isCorrect, preparePool, filmsForDay, puzzle, formatTime, dayNumber, seriesName, dateKey, filmUrl, puzzleDateKey, msUntilNextPuzzle } from "../src/core.js";
+import { hasRomanNumeral, removeVowels, isCorrect, preparePool, filmsForDay, puzzle, formatTime, dayNumber, seriesName, dateKey, filmUrl, puzzleDateKey, msUntilNextPuzzle } from "../src/core.js";
 
 const film = (title, alts = []) => ({ title, alts });
 
@@ -11,6 +11,18 @@ test("removeVowels gives one continuous consonant string", () => {
   assert.equal(removeVowels("Lilo & Stitch"), "LLSTTCH");
   assert.equal(removeVowels("2001: A Space Odyssey"), "2001SPCDYSSY");
   assert.equal(removeVowels("Léon: The Professional"), "LNTHPRFSSNL");
+});
+
+test("sequels numbered with Roman numerals are kept out of upcoming puzzles", () => {
+  assert.ok(hasRomanNumeral("Mission: Impossible III"));
+  assert.ok(hasRomanNumeral("Star Wars: Episode II - Attack of the Clones"));
+  assert.ok(hasRomanNumeral("Rocky IV"));
+  for (const t of ["I, Robot", "V for Vendetta", "Project X", "A.I. Artificial Intelligence", "Iron Man 3", "Civil War", "Vivarium"]) assert.ok(!hasRomanNumeral(t), t);
+  const live = FILMS.filter((f) => !f.retired && (hasRomanNumeral(f.title) || f.title === "Fast X"));
+  assert.deepEqual(live.map((f) => f.title), []);
+  // None appears from puzzle #15 on (today's and earlier puzzles are left as they were).
+  const pool = preparePool(FILMS);
+  for (let n = 15; n <= 200; n++) for (const f of puzzle(pool, n)) assert.ok(!hasRomanNumeral(f.title), `${f.title} in #${n}`);
 });
 
 test("answers: spaces count, punctuation, case and accents don't", () => {

@@ -18,6 +18,7 @@ Every day you get 10 popular films with the vowels, spaces and punctuation remov
 - **Share like Wordle.** The results screen copies `MSSNG MV VWLS #12 7/10`, then `⏱ 01:42.3` on the next line, with two rows of five 🟩 (correct) and ⬜ (skipped) squares.
 - **Progress is saved** in `localStorage`. A refresh resumes where you left off and doesn't reset the clock, and a finished game shows its results until 9pm.
 - Titles that come out too short to guess (*Up* → `P`) are left out of the pool.
+- Sequels numbered with Roman numerals (*Mission: Impossible III*, *Frozen II*) are left out too: `I` is a vowel, so the number disappears and the clue looks like the first film. They were retired from puzzle #15, and the weekly update skips new ones.
 
 ## Run locally
 

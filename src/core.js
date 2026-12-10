@@ -45,6 +45,16 @@ export function seriesName(title) {
     .replace(/[^a-z0-9]/g, "");
 }
 
+/**
+ * Sequels numbered with Roman numerals ("Mission: Impossible III", "Frozen II") are kept out
+ * of the game: "I" is a vowel, so the number vanishes and the clue looks like the first film.
+ * Only numerals of two or more letters count; a lone "I", "V" or "X" is usually a word or
+ * letter ("I, Robot", "V for Vendetta", "Project X"), so a film like "Fast X" is retired by hand.
+ */
+export function hasRomanNumeral(title) {
+  return stripAccents(title).split(/[^a-z0-9]+/i).some((w) => /^(?=[ivx]{2,}$)x{0,3}(ix|iv|v?i{0,3})$/i.test(w));
+}
+
 /** Turn the raw film list into unique, playable film objects. */
 export function preparePool(raw) {
   const seen = new Set();
