@@ -13,6 +13,34 @@ test("removeVowels gives one continuous consonant string", () => {
   assert.equal(removeVowels("Léon: The Professional"), "LNTHPRFSSNL");
 });
 
+test("Roman numerals stay in the clue, so a sequel never looks like the first film", () => {
+  assert.equal(removeVowels("Mission: Impossible III"), "MSSNMPSSBLIII");
+  assert.equal(removeVowels("Frozen II"), "FRZNII");
+  assert.equal(removeVowels("Star Wars: Episode III - Revenge of the Sith"), "STRWRSPSDIIIRVNGFTHSTH");
+  assert.equal(removeVowels("Rocky IV"), "RCKYIV");
+  // "I" on its own is the word, not a number.
+  assert.equal(removeVowels("I, Robot"), "RBT");
+  assert.equal(removeVowels("A.I. Artificial Intelligence"), "RTFCLNTLLGNC");
+  // No two films in the list share a clue because of a sequel number.
+  const byClue = new Map();
+  for (const f of preparePool(FILMS)) byClue.set(f.masked, [...(byClue.get(f.masked) ?? []), f]);
+  for (const films of byClue.values()) {
+    if (films.length < 2) continue;
+    assert.ok(new Set(films.map((f) => f.series.find((s) => s.startsWith("t:")))).size === films.length,
+      `same clue for films in one series: ${films.map((f) => f.title).join(", ")}`);
+  }
+});
+
+test("a Roman numeral can be typed as a number", () => {
+  const mi3 = film("Mission: Impossible III");
+  assert.ok(isCorrect("mission impossible iii", mi3));
+  assert.ok(isCorrect("Mission: Impossible 3", mi3));
+  assert.ok(!isCorrect("mission impossible", mi3));
+  assert.ok(!isCorrect("mission impossible 2", mi3));
+  assert.ok(isCorrect("the godfather part 2", film("The Godfather Part II")));
+  assert.ok(!isCorrect("1 robot", film("I, Robot")));
+});
+
 test("answers: spaces count, punctuation, case and accents don't", () => {
   assert.ok(isCorrect("the dark knight", film("The Dark Knight")));
   assert.ok(isCorrect("  The  Dark Knight ", film("The Dark Knight")));
