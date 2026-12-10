@@ -9,28 +9,9 @@ export function stripAccents(s) {
   return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 }
 
-/**
- * Sequel numbers written as Roman numerals ("II", "III", "IV", "VI"...). "I" on its own is
- * left out: it is far more often the word ("I, Robot") than a number.
- */
-const ROMAN = /^(?=[ivx]{2,}$)x{0,3}(ix|iv|v?i{0,3})$/i;
-const ROMAN_VALUES = { i: 1, v: 5, x: 10 };
-function romanToNumber(word) {
-  const v = [...word.toLowerCase()].map((c) => ROMAN_VALUES[c]);
-  return v.reduce((sum, n, i) => sum + (n < (v[i + 1] ?? 0) ? -n : n), 0);
-}
-
-/**
- * "The Dark Knight" -> "THDRKKNGHT": consonants (and digits) only, no spaces or punctuation.
- * Roman numerals are kept whole, like digits, so a sequel never looks like the first film:
- * "Mission: Impossible III" -> "MSSNMPSSBLIII", not "MSSNMPSSBL".
- */
+/** "The Dark Knight" -> "THDRKKNGHT": consonants (and digits) only, no spaces or punctuation. */
 export function removeVowels(title) {
-  return stripAccents(title)
-    .split(/[^a-z0-9]+/i)
-    .map((w) => (ROMAN.test(w) ? w : w.replace(VOWELS, "")))
-    .join("")
-    .toUpperCase();
+  return stripAccents(title).replace(/[^a-z0-9]/gi, "").replace(VOWELS, "").toUpperCase();
 }
 
 /**
@@ -41,10 +22,7 @@ export function removeVowels(title) {
 export function answerForms(s) {
   const base = stripAccents(s).toLowerCase().replace(/\s*[&+]\s*/g, " and ");
   const tidy = (t) => t.replace(/[^a-z0-9 ]/g, "").replace(/\s+/g, " ").trim();
-  const forms = [tidy(base.replace(/[-\/]/g, "")), tidy(base.replace(/[-\/]/g, " "))];
-  // A Roman numeral can also be typed as a number: "mission impossible 3".
-  const arabic = (t) => t.split(" ").map((w) => (ROMAN.test(w) ? String(romanToNumber(w)) : w)).join(" ");
-  return [...new Set([...forms, ...forms.map(arabic)])];
+  return [...new Set([tidy(base.replace(/[-\/]/g, "")), tidy(base.replace(/[-\/]/g, " "))])];
 }
 
 export function isCorrect(guess, film) {
@@ -67,6 +45,16 @@ export function seriesName(title) {
     .replace(/[^a-z0-9]/g, "");
 }
 
+/**
+ * Sequels numbered with Roman numerals ("Mission: Impossible III", "Frozen II") are kept out
+ * of the game: "I" is a vowel, so the number vanishes and the clue looks like the first film.
+ * Only numerals of two or more letters count; a lone "I", "V" or "X" is usually a word or
+ * letter ("I, Robot", "V for Vendetta", "Project X"), so a film like "Fast X" is retired by hand.
+ */
+export function hasRomanNumeral(title) {
+  return stripAccents(title).split(/[^a-z0-9]+/i).some((w) => /^(?=[ivx]{2,}$)x{0,3}(ix|iv|v?i{0,3})$/i.test(w));
+}
+
 /** Turn the raw film list into unique, playable film objects. */
 export function preparePool(raw) {
   const seen = new Set();
@@ -76,9 +64,8 @@ export function preparePool(raw) {
     const key = answerForms(title)[0];
     if (seen.has(key)) continue;
     seen.add(key);
-    // Counted without the Roman-numeral rule, so the pool (and every puzzle dealt from it) is unchanged.
-    if (stripAccents(title).replace(/[^a-z0-9]/gi, "").replace(VOWELS, "").length < MIN_CONSONANTS) continue;
     const masked = removeVowels(title);
+    if (masked.length < MIN_CONSONANTS) continue;
     const series = [`t:${seriesName(title)}`];
     if (collection) series.push(`c:${collection}`);
     pool.push({ title, year, alts, masked, series, tmdb, stars, poster, added, retired });
