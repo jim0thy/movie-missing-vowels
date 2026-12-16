@@ -35,6 +35,12 @@ test("answers: spaces count, punctuation, case and accents don't", () => {
   assert.ok(isCorrect("2001 a space odyssey", film("2001: A Space Odyssey")));
   assert.ok(isCorrect("the good the bad and the ugly", film("The Good, the Bad and the Ugly")));
   assert.ok(isCorrect("spiderman into the spiderverse", film("Spider-Man: Into the Spider-Verse")));
+  // What phone keyboards insert with autocorrect on
+  assert.ok(isCorrect("Schindler\u2019s List", film("Schindler's List")));
+  assert.ok(isCorrect("The Dark Knight. ", film("The Dark Knight")));
+  assert.ok(isCorrect("The\u00a0Dark Knight", film("The Dark Knight")));
+  assert.ok(isCorrect("Spider\u2013Man: Into the Spider\u2014Verse", film("Spider-Man: Into the Spider-Verse")));
+  assert.ok(isCorrect("spider man into the spider verse", film("Spider\u2013Man: Into the Spider-Verse")));
   assert.ok(isCorrect("spider man into the spider verse", film("Spider-Man: Into the Spider-Verse")));
   assert.ok(isCorrect("Spider-Man: Into the Spider-Verse", film("Spider-Man: Into the Spider-Verse")));
   assert.ok(isCorrect("lilo and stitch", film("Lilo & Stitch")));

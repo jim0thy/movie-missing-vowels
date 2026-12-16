@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-v="dd3e797f57">
+<html lang="en" data-v="6abf16d624">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Schibsted+Grotesk:wght@400..700&display=swap" />
-  <link rel="stylesheet" href="style.css?v=dd3e797f57" />
+  <link rel="stylesheet" href="style.css?v=6abf16d624" />
 </head>
 <body>
   <div class="app">
@@ -41,10 +41,10 @@
         </div>
         <p class="caption"><span id="progress"></span><span>This film <span id="film-timer">00:00.0</span></span></p>
 
-        <form id="guess-form" class="guess" autocomplete="off">
+        <form id="guess-form" class="guess">
           <label class="visually-hidden" for="guess-input">Film title</label>
           <input id="guess-input" type="text" placeholder="Type the film title"
-                 autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" />
+                 autocapitalize="words" autocorrect="on" spellcheck="true" enterkeyhint="go" />
           <div class="guess-actions">
             <button type="submit" class="btn primary">Guess</button>
             <button type="button" id="skip-btn" class="btn quiet">Skip</button>
@@ -78,6 +78,6 @@
     </main>
   </div>
 
-  <script type="module" src="src/main.js?v=dd3e797f57"></script>
+  <script type="module" src="src/main.js?v=6abf16d624"></script>
 </body>
 </html>
