@@ -11,7 +11,7 @@ const v = new URL(import.meta.url).search;
 const { FILMS } = await import(`./films.js${v}`);
 const {
   FILMS_PER_DAY, preparePool, filmsForDay, puzzleDateKey, dayNumber,
-  isCorrect, formatTime, msUntilNextPuzzle, filmUrl, posterUrl,
+  isCorrect, formatTime, msUntilNextPuzzle, filmUrl, posterUrl, specialFor,
 } = await import(`./core.js${v}`);
 
 const $ = (id) => document.getElementById(id);
@@ -20,6 +20,7 @@ const STORAGE_PREFIX = "mssng-vwls:";
 const today = puzzleDateKey();
 const puzzleNo = dayNumber(today);
 const films = filmsForDay(preparePool(FILMS), today);
+const special = specialFor(today);
 
 // ---- persistence (progress survives a refresh, and the timer keeps running) ----
 // Saved progress records which films it was for. If today's films have changed since
@@ -50,7 +51,20 @@ function show(name) {
   document.body.dataset.screen = name;
 }
 
-$("puzzle-label").textContent = `#${puzzleNo}`;
+const label = special ? `${special.emoji} #${puzzleNo}` : `#${puzzleNo}`;
+$("puzzle-label").textContent = label;
+
+// ---- Christmas Day (and ?festive to preview the decorations) ----
+{
+  const festive = await import(`./festive.js${v}`);
+  if (festive.isChristmas(today) || festive.previewing()) festive.decorate();
+  if (special) {
+    const intro = $("screen-intro");
+    intro.querySelector(".intro-title").textContent = `Ten ${special.name} films with the vowels taken out.`;
+    intro.querySelector(".intro-title").before(festive.badge(`${special.emoji} ${special.name} Day special`));
+    $("start-btn").textContent = `Start the ${special.name} films`;
+  }
+}
 
 /**
  * Show a clue on the screen as large as it will comfortably fit. Long clues are split
@@ -244,7 +258,7 @@ function shareText() {
   const score = state.results.filter((r) => r.status === "correct").length;
   const squares = state.results.map((r) => (r.status === "correct" ? "🟩" : "⬜"));
   const grid = `${squares.slice(0, 5).join("")}\n${squares.slice(5).join("")}`;
-  return `MSSNG MV VWLS #${puzzleNo} ${score}/10\n⏱ ${formatTime(completedMs())}\n${grid}\n${location.href.split(/[?#]/)[0]}`;
+  return `MSSNG MV VWLS ${label} ${score}/10\n⏱ ${formatTime(completedMs())}\n${grid}\n${location.href.split(/[?#]/)[0]}`;
 }
 
 $("share-btn").addEventListener("click", async () => {

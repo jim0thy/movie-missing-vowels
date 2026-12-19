@@ -168,3 +168,16 @@ test("a new puzzle starts at 9pm local time", () => {
   assert.equal(msUntilNextPuzzle(new Date(2026, 11, 1, 20, 0)), 3600_000);
   assert.equal(msUntilNextPuzzle(new Date(2026, 11, 1, 21, 0)), 24 * 3600_000);
 });
+
+test("Christmas Day 2026 is the hand-picked Christmas edition, and those films then rest", async () => {
+  const { SPECIALS, specialFor } = await import("../src/core.js");
+  const pool = preparePool(FILMS);
+  const xmas = SPECIALS["2026-12-25"];
+  assert.equal(specialFor("2026-12-25"), xmas);
+  assert.equal(specialFor("2026-12-24"), null);
+  const day = filmsForDay(pool, "2026-12-25");
+  assert.equal(day.length, 10);
+  assert.deepEqual(day.map((f) => f.tmdb), xmas.films);
+  const n = dayNumber("2026-12-25");
+  for (let k = n + 1; k <= n + 40; k++) for (const f of puzzle(pool, k)) assert.ok(!xmas.films.includes(f.tmdb), `${f.title} back on puzzle ${k}`);
+});
