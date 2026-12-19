@@ -10,7 +10,7 @@ Every day you get 10 popular films with the vowels, spaces and punctuation remov
   - Up to 2 slots go to **new releases** (this year or last) that haven't appeared yet, to keep it fresh.
   - The rest go to the films that have gone **longest without appearing**, so every film comes round before any repeats (about 75 days at the moment, longer as the list grows).
   - Two films from the **same series** (a sequel, prequel or reboot, using TMDB's collections plus a title check) never share a day.
-- **Special editions.** `SPECIALS` in `src/core.js` swaps a day's deal for a hand-picked list. Christmas Day 2026 (puzzle #28) is ten Christmas films, with snow and fairy lights (`src/festive.js`) and 🎄 in the share text. Add `?festive` to the address to preview the decorations on any day.
+- **Special editions.** `SPECIALS` in `src/core.js` swaps a day's deal for a hand-picked list. Christmas Day 2026 (puzzle #28) is ten Christmas films, with snow and fairy lights from Christmas Eve to Boxing Day (`src/festive.js`) and 🎄 in the share text. Add `?festive` to the address to preview the decorations on any day.
 - **New films at 9pm** every evening, in the player's local time. (The puzzle dated tomorrow starts at 9pm tonight.) A countdown on the results screen shows when the next puzzle unlocks, and an open page loads the new puzzle on its own.
 - **Answers.** Spaces count (`the dark knight`, not `thedarkknight`). Capitals, punctuation and accents don't matter, and `&` is read as `and`. A hyphen can be typed as nothing or as a space, so `spiderman` and `spider man` both work. A few films also accept common alternative titles, such as *Seven* for *Se7en*.
 - **Film links.** Each title on the results screen links to the film's Letterboxd page, using its TMDB ID.
