@@ -131,6 +131,37 @@ export function dayNumber(key) {
 
 const yearOfPuzzle = (n) => new Date(EPOCH + (n - 1) * DAY_MS).getUTCFullYear();
 
+/**
+ * Special editions: on these dates the films are picked by hand instead of dealt, by TMDB
+ * id in the order they're played. They count as used, so they rest like any other film
+ * afterwards. Add one at least two days ahead, so nobody is already playing that day.
+ */
+export const SPECIALS = {
+  "2026-12-25": {
+    name: "Christmas",
+    emoji: "🎄",
+    films: [
+      771,    // Home Alone
+      927,    // Gremlins
+      9479,   // The Nightmare Before Christmas
+      162,    // Edward Scissorhands
+      81188,  // Rise of the Guardians
+      8321,   // In Bruges
+      640,    // Catch Me If You Can
+      287947, // Shazam!
+      331482, // Little Women
+      671,    // Harry Potter and the Philosopher's Stone
+    ],
+  },
+};
+
+const dateOfDay = (n) => new Date(EPOCH + (n - 1) * DAY_MS).toISOString().slice(0, 10);
+
+/** The special edition for a "YYYY-MM-DD" date, or null. */
+export function specialFor(key) {
+  return SPECIALS[key] ?? null;
+}
+
 /** New releases (this year or last) that haven't appeared yet get up to this many slots a day. */
 export const DEBUTS_PER_DAY = 2;
 
@@ -145,6 +176,12 @@ export const DEBUTS_PER_DAY = 2;
  * - No two films from the same series share a day.
  */
 function dealDay(pool, n, lastUsed) {
+  const special = SPECIALS[dateOfDay(n)];
+  if (special) {
+    const picked = special.films.map((id) => pool.find((f) => f.tmdb === id)).filter(Boolean);
+    for (const f of picked) lastUsed.set(f, n);
+    return picked;
+  }
   const rand = mulberry32(0x5eed ^ Math.imul(n, 0x9e3779b1));
   const avail = [];
   for (const f of pool) if (f.added <= n && n < f.retired) avail.push({ f, r: rand(), u: lastUsed.get(f) ?? 0 });
