@@ -1,4 +1,4 @@
-// Christmas Day decorations, shared by every game and the home page (keep the copies identical).
+// Christmas decorations (Christmas Eve to Boxing Day), shared by every game and the home page (keep the copies identical).
 //
 //   - a pine garland of glass fairy lights along the top, twinkling with the odd chase
 //   - snow in three depths, blown by gusts and pushed aside by your pointer or finger,
@@ -6,11 +6,15 @@
 //   - frost creeping in from the corners, a Santa hat on the wordmark
 //   - celebrate(el): a burst of gold sparkles and snowflakes, for a right answer
 //
+// The decorations show from 24 to 26 December, local time (isFestive).
 // Nothing here can be clicked, and everything holds still for reduced motion.
 // Add ?festive to a page's address to see the decorations on any day.
 
 /** Whether a "YYYY-MM-DD" date is Christmas Day. */
 export const isChristmas = (key) => key.slice(5) === "12-25";
+
+/** Whether it's Christmas Eve, Christmas Day or Boxing Day by the visitor's own calendar. */
+export const isFestive = (d = new Date()) => d.getMonth() === 11 && d.getDate() >= 24 && d.getDate() <= 26;
 
 /** Whether the page asked to preview the decorations (?festive). */
 export const previewing = () => new URLSearchParams(location.search).has("festive");

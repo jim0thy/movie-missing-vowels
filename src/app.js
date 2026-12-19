@@ -54,10 +54,10 @@ function show(name) {
 const label = special ? `${special.emoji} #${puzzleNo}` : `#${puzzleNo}`;
 $("puzzle-label").textContent = label;
 
-// ---- Christmas Day (and ?festive to preview the decorations) ----
+// ---- Christmas: decorations from Christmas Eve to Boxing Day (?festive previews them) ----
 const festive = await import(`./festive.js${v}`);
 {
-  if (festive.isChristmas(today) || festive.previewing()) {
+  if (festive.isFestive() || festive.previewing()) {
     festive.decorate({ caps: ["#play-screen", ".result-screen", ".btn.primary"], hat: ".wordmark .word" });
   }
   if (special) {
