@@ -55,9 +55,11 @@ const label = special ? `${special.emoji} #${puzzleNo}` : `#${puzzleNo}`;
 $("puzzle-label").textContent = label;
 
 // ---- Christmas Day (and ?festive to preview the decorations) ----
+const festive = await import(`./festive.js${v}`);
 {
-  const festive = await import(`./festive.js${v}`);
-  if (festive.isChristmas(today) || festive.previewing()) festive.decorate();
+  if (festive.isChristmas(today) || festive.previewing()) {
+    festive.decorate({ caps: ["#play-screen", ".result-screen", ".btn.primary"], hat: ".wordmark .word" });
+  }
   if (special) {
     const intro = $("screen-intro");
     intro.querySelector(".intro-title").textContent = `Ten ${special.name} films with the vowels taken out.`;
@@ -177,6 +179,7 @@ function advance(status) {
   // keyboard then closes and can't be reopened without another tap.
   $("guess-input").readOnly = true;
   $("play-screen").classList.add("solved");
+  festive.celebrate($("play-screen")); // only does anything on Christmas Day
   setTimeout(() => { advancing = false; showFilm(); }, 650);
 }
 
@@ -251,6 +254,7 @@ function finish() {
   });
 
   show("results");
+  setTimeout(() => festive.celebrate($("score"), { big: true }), 250);
   startCountdown();
 }
 
