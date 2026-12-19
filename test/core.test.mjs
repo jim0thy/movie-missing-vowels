@@ -61,7 +61,9 @@ test("pool is deduplicated and drops unguessably short titles", () => {
   assert.ok(pool.length >= 300);
 });
 
-test("each day has 10 distinct films, the same for everyone, with no repeats until the list runs out", () => {
+test("each day has 10 distinct films, the same for everyone, with no repeats until the list runs out", async () => {
+  const { SPECIALS } = await import("../src/core.js");
+  const specialDays = new Set(Object.keys(SPECIALS).map(dayNumber)); // hand-picked, so they may repeat a film
   const pool = preparePool(FILMS);
   const a = filmsForDay(pool, "2026-11-28");
   assert.equal(a.length, 10);
@@ -72,6 +74,7 @@ test("each day has 10 distinct films, the same for everyone, with no repeats unt
     const day = puzzle(pool, n);
     assert.equal(new Set(day).size, 10);
     for (const f of day) {
+      if (specialDays.has(n)) continue;
       assert.ok(!seen.has(f.title), `${f.title} repeated on puzzle ${n}`);
       seen.add(f.title);
     }
@@ -180,4 +183,14 @@ test("Christmas Day 2026 is the hand-picked Christmas edition, and those films t
   assert.deepEqual(day.map((f) => f.tmdb), xmas.films);
   const n = dayNumber("2026-12-25");
   for (let k = n + 1; k <= n + 40; k++) for (const f of puzzle(pool, k)) assert.ok(!xmas.films.includes(f.tmdb), `${f.title} back on puzzle ${k}`);
+});
+
+test("New Year's Day 2027 (opening at 9pm on New Year's Eve) is the hand-picked New Year edition", async () => {
+  const { SPECIALS } = await import("../src/core.js");
+  const pool = preparePool(FILMS);
+  const ny = SPECIALS["2027-01-01"];
+  assert.equal(ny.theme, "newyear");
+  assert.deepEqual(filmsForDay(pool, "2027-01-01").map((f) => f.tmdb), ny.films);
+  // and the Christmas films are all still there and unchanged
+  assert.deepEqual(filmsForDay(pool, "2026-12-25").map((f) => f.tmdb), SPECIALS["2026-12-25"].films);
 });
