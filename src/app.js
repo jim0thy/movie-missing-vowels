@@ -54,16 +54,16 @@ function show(name) {
 const label = special ? `${special.emoji} #${puzzleNo}` : `#${puzzleNo}`;
 $("puzzle-label").textContent = label;
 
-// ---- Christmas: decorations from Christmas Eve to Boxing Day (?festive previews them) ----
+// ---- Christmas and New Year (?festive or ?festive=newyear previews the decorations) ----
 const festive = await import(`./festive.js${v}`);
 {
-  if (festive.isFestive() || festive.previewing()) {
-    festive.decorate({ caps: ["#play-screen", ".result-screen", ".btn.primary"], hat: ".wordmark .word" });
-  }
+  // Christmas Eve to Boxing Day, and 9pm on New Year's Eve to 9pm on New Year's Day.
+  const theme = festive.festiveTheme();
+  if (theme) festive.decorate({ theme, caps: ["#play-screen", ".result-screen", ".btn.primary"], hat: ".wordmark .word" });
   if (special) {
     const intro = $("screen-intro");
     intro.querySelector(".intro-title").textContent = `Ten ${special.name} films with the vowels taken out.`;
-    intro.querySelector(".intro-title").before(festive.badge(`${special.emoji} ${special.name} Day special`));
+    intro.querySelector(".intro-title").before(festive.badge(special.badge, special.theme));
     $("start-btn").textContent = `Start the ${special.name} films`;
   }
 }

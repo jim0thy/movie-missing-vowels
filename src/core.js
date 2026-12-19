@@ -140,6 +140,8 @@ export const SPECIALS = {
   "2026-12-25": {
     name: "Christmas",
     emoji: "🎄",
+    theme: "christmas",
+    badge: "Christmas Day special",
     films: [
       771,    // Home Alone
       927,    // Gremlins
@@ -151,6 +153,25 @@ export const SPECIALS = {
       287947, // Shazam!
       331482, // Little Women
       671,    // Harry Potter and the Philosopher's Stone
+    ],
+  },
+  // Opens at 9pm on New Year's Eve: films set at New Year, and films about time.
+  "2027-01-01": {
+    name: "New Year",
+    emoji: "🎆",
+    theme: "newyear",
+    badge: "New Year's Eve special",
+    films: [
+      105,    // Back to the Future
+      13,     // Forrest Gump (New Year's Eve with Lieutenant Dan)
+      59436,  // Midnight in Paris
+      110415, // Snowpiercer (New Year on the train)
+      68721,  // Iron Man 3 (opens on New Year's Eve 1999)
+      59967,  // Looper
+      63,     // Twelve Monkeys
+      440021, // Happy Death Day
+      577922, // Tenet
+      370172, // No Time to Die
     ],
   },
 };

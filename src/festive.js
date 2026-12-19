@@ -1,23 +1,38 @@
-// Christmas decorations (Christmas Eve to Boxing Day), shared by every game and the home page (keep the copies identical).
+// Holiday decorations, shared by every game and the home page (keep the copies identical).
 //
+// Christmas (Christmas Eve to Boxing Day):
 //   - a pine garland of glass fairy lights along the top, twinkling with the odd chase
 //   - snow in three depths, blown by gusts and pushed aside by your pointer or finger,
 //     settling into a drift along the bottom and in caps on top of chosen elements
 //   - frost creeping in from the corners, a Santa hat on the wordmark
-//   - celebrate(el): a burst of gold sparkles and snowflakes, for a right answer
 //
-// The decorations show from 24 to 26 December, local time (isFestive).
-// Nothing here can be clicked, and everything holds still for reduced motion.
-// Add ?festive to a page's address to see the decorations on any day.
+// New Year (9pm on New Year's Eve to 9pm on New Year's Day, with that day's puzzle):
+//   - gold rope with curly ribbons and tinsel stars along the top, a party hat on the wordmark
+//   - fireworks (peony, ring, willow and crackle bursts) and falling confetti
+//   - on New Year's Eve, a countdown to midnight, the last ten seconds full screen,
+//     then "Happy New Year" and a volley of fireworks
+//
+// celebrate(el): a burst of sparkles for a right answer, in the current theme.
+// Dates are the visitor's own (festiveTheme). Nothing here can be clicked, and everything
+// holds still for reduced motion. Add ?festive (Christmas) or ?festive=newyear to a page's
+// address to see the decorations on any day.
 
 /** Whether a "YYYY-MM-DD" date is Christmas Day. */
 export const isChristmas = (key) => key.slice(5) === "12-25";
 
-/** Whether it's Christmas Eve, Christmas Day or Boxing Day by the visitor's own calendar. */
-export const isFestive = (d = new Date()) => d.getMonth() === 11 && d.getDate() >= 24 && d.getDate() <= 26;
-
-/** Whether the page asked to preview the decorations (?festive). */
-export const previewing = () => new URLSearchParams(location.search).has("festive");
+/**
+ * Which decorations to show now, by the visitor's own clock: "christmas" from Christmas Eve
+ * to Boxing Day, "newyear" from 9pm on New Year's Eve to 9pm on New Year's Day, else null.
+ * ?festive previews Christmas and ?festive=newyear New Year on any day.
+ */
+export function festiveTheme(d = new Date()) {
+  const q = new URLSearchParams(location.search).get("festive");
+  if (q !== null) return q === "newyear" ? "newyear" : "christmas";
+  const m = d.getMonth(), day = d.getDate(), h = d.getHours();
+  if (m === 11 && day >= 24 && day <= 26) return "christmas";
+  if ((m === 11 && day === 31 && h >= 21) || (m === 0 && day === 1 && h < 21)) return "newyear";
+  return null;
+}
 
 const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -33,7 +48,7 @@ const GLASS = [
 ];
 
 const CSS = `
-html.festive body { padding-top: 34px; box-sizing: border-box; }
+html.festive-christmas body { padding-top: 34px; box-sizing: border-box; }
 .festive-garland { position: absolute; inset: 0 0 auto 0; height: 64px; z-index: 60; pointer-events: none; }
 .festive-garland svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .festive-garland .glow { transform-box: fill-box; transform-origin: center; animation: festive-glow var(--d) ease-in-out var(--t) infinite; }
@@ -60,7 +75,7 @@ html.festive body { padding-top: 34px; box-sizing: border-box; }
   background: linear-gradient(180deg, #23704a, #164f33); color: #fff8e6; box-shadow: inset 0 0 0 1.5px #e9c46a, 0 6px 16px -8px rgba(0,0,0,.6);
   font: 650 13px/1.2 var(--ui-font, system-ui, sans-serif); letter-spacing: .02em; }
 .festive-badge svg { width: 22px; height: 22px; flex: none; }
-html.festive .btn.primary { background-image: repeating-linear-gradient(-45deg, rgba(255,255,255,.09) 0 9px, transparent 9px 18px), linear-gradient(transparent, rgba(0,0,0,.08)); }
+html.festive-christmas .btn.primary { background-image: repeating-linear-gradient(-45deg, rgba(255,255,255,.09) 0 9px, transparent 9px 18px), linear-gradient(transparent, rgba(0,0,0,.08)); }
 @media (prefers-reduced-motion: reduce) {
   .festive-garland .glow, .festive-garland .glass, .festive-hat { animation: none; }
 }
@@ -437,7 +452,282 @@ function weather(capSelectors, light) {
   };
 }
 
-// ---------- hat and badge ----------
+// ---------- New Year: streamers, fireworks, confetti and a countdown to midnight ----------
+
+const NY_COLOURS = ["#f7c948", "#e8eef7", "#ff5d8f", "#4fd1c5", "#a78bfa", "#ff9f43"];
+
+const NY_CSS = `
+html.festive-newyear body { padding-top: 34px; box-sizing: border-box; }
+.festive-streamers { position: absolute; inset: 0 0 auto 0; height: 70px; z-index: 60; pointer-events: none; overflow: visible; }
+.festive-streamers svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.festive-streamers .ribbon { transform-box: fill-box; transform-origin: 50% 0; animation: festive-sway var(--d) ease-in-out var(--t) infinite alternate; }
+@keyframes festive-sway { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+.festive-countdown { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 61; pointer-events: none;
+  padding: 8px 16px; border-radius: 999px; background: rgba(20,14,34,.82); color: #fff6dc; box-shadow: inset 0 0 0 1.5px #f7c948, 0 10px 24px -10px rgba(0,0,0,.7);
+  font: 650 14px/1.2 var(--ui-font, system-ui, sans-serif); font-variant-numeric: tabular-nums; white-space: nowrap; backdrop-filter: blur(4px); }
+.festive-countdown b { color: #f7c948; }
+.festive-big { position: fixed; inset: 0; z-index: 62; display: grid; place-items: center; pointer-events: none; text-align: center;
+  color: #fff6dc; text-shadow: 0 0 24px rgba(247,201,72,.9), 0 4px 0 rgba(0,0,0,.35); font: 800 min(38vw, 260px)/1 var(--screen-font, "Courier Prime", monospace); }
+.festive-big > span { display: inline-block; padding: .06em .3em .1em; border-radius: .18em; background: rgba(20,14,34,.72); box-shadow: 0 20px 60px -20px rgba(0,0,0,.6); backdrop-filter: blur(3px); }
+.festive-big.pop { animation: festive-pop .9s cubic-bezier(.2,1.4,.4,1) both; }
+@keyframes festive-pop { 0% { transform: scale(.4); opacity: 0; } 30% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); opacity: .9; } }
+.festive-big.hello { font-size: min(13vw, 96px); line-height: 1.05; animation: festive-hello 6s ease-out both; }
+.festive-big.hello small { display: block; font-size: .42em; letter-spacing: .3em; margin-top: .3em; color: #f7c948; }
+@keyframes festive-hello { 0% { transform: scale(.6); opacity: 0; } 8% { transform: scale(1.05); opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; transform: scale(1.02); } }
+html.festive-newyear .btn.primary { background-image: linear-gradient(110deg, transparent 30%, rgba(255,240,190,.35) 45%, transparent 60%); background-size: 260% 100%; animation: festive-sheen 3.2s ease-in-out infinite; }
+@keyframes festive-sheen { 0% { background-position: 100% 0; } 60%, 100% { background-position: -60% 0; } }
+.festive-hat.party { width: .6em; left: .02em; top: -.5em; transform: rotate(-12deg); }
+.festive-badge.newyear { background: linear-gradient(180deg, #3d3172, #231c42); color: #fff6dc; box-shadow: inset 0 0 0 1.5px #f7c948, 0 6px 16px -8px rgba(0,0,0,.6); }
+@media (prefers-reduced-motion: reduce) {
+  .festive-streamers .ribbon, html.festive-newyear .btn.primary, .festive-big { animation: none; }
+}
+`;
+
+function streamers() {
+  const box = document.createElement("div");
+  box.className = "festive-streamers";
+  box.setAttribute("aria-hidden", "true");
+  const draw = () => {
+    const w = window.innerWidth;
+    let out = "", defs = "";
+    NY_COLOURS.forEach((c, k) => {
+      defs += `<linearGradient id="fs${k}" x1="0" x2="1"><stop offset="0" stop-color="${c}"/><stop offset=".5" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="${c}"/></linearGradient>`;
+    });
+    // A gold rope along the top, with curly ribbons and a few tinsel stars hanging from it.
+    let rope = "M0 4";
+    for (let x = 0; x <= w; x += 40) rope += ` Q${x + 20} 14 ${x + 40} 4`;
+    for (let x = 12; x < w; x += rnd(26, 40)) {
+      const k = (Math.random() * NY_COLOURS.length) | 0;
+      const len = rnd(26, 58), amp = rnd(4, 7), turns = len / rnd(9, 13);
+      let d = `M0 0`;
+      for (let i = 1; i <= 24; i++) { const t = i / 24; d += ` L${(Math.sin(t * turns * Math.PI * 2) * amp).toFixed(1)} ${(t * len).toFixed(1)}`; }
+      const dur = rnd(2.2, 4).toFixed(2), del = (-rnd(0, 4)).toFixed(2);
+      out += `<g transform="translate(${x.toFixed(1)} ${(4 + Math.sin(x / 40 * Math.PI * 2) * 2 + 5).toFixed(1)})"><path class="ribbon" style="--d:${dur}s;--t:${del}s" d="${d}" fill="none" stroke="url(#fs${k})" stroke-width="3.2" stroke-linecap="round"/></g>`;
+    }
+    for (let x = 30; x < w; x += rnd(120, 200)) {
+      const y = rnd(16, 34);
+      out += `<line x1="${x}" y1="8" x2="${x}" y2="${y}" stroke="#f7c948" stroke-width="1"/><path transform="translate(${x} ${y + 6}) scale(.9)" d="M0-7 2-2 7-2 3 1 5 7 0 3-5 7-3 1-7-2-2-2Z" fill="#f7c948" stroke="#fff3c4" stroke-width=".6"/>`;
+    }
+    box.innerHTML = `<svg xmlns="${SVGNS}" viewBox="0 0 ${w} 70" preserveAspectRatio="none"><defs>${defs}</defs>${out}<path d="${rope}" fill="none" stroke="#d9a520" stroke-width="2.6"/><path d="${rope}" fill="none" stroke="#fff3c4" stroke-width=".9" stroke-dasharray="2 4"/></svg>`;
+  };
+  draw();
+  let rt;
+  window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(draw, 150); });
+  return box;
+}
+
+const SPARK = sprite(32, (g, s) => {
+  const r = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+  r.addColorStop(0, "rgba(255,255,255,1)");
+  r.addColorStop(0.25, "rgba(255,255,255,.9)");
+  r.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = r;
+  g.fillRect(0, 0, s, s);
+});
+
+/** Fireworks and falling confetti on one canvas. */
+function fireworks(light) {
+  const canvas = document.createElement("canvas");
+  canvas.className = "festive-canvas";
+  canvas.setAttribute("aria-hidden", "true");
+  const g = canvas.getContext("2d");
+  let w = 0, h = 0;
+  const rockets = [], sparks = [], confetti = [], extras = [];
+  let nextLaunch = 0, frame = 0;
+  // Tinted copies of the spark sprite, one per colour.
+  const tints = new Map();
+  const tinted = (c) => {
+    if (!tints.has(c)) tints.set(c, sprite(32, (t, s) => {
+      t.drawImage(SPARK, 0, 0); t.globalCompositeOperation = "source-atop"; t.fillStyle = c; t.fillRect(0, 0, s, s);
+      t.globalCompositeOperation = "lighter"; t.globalAlpha = 0.6; t.drawImage(SPARK, 8, 8, 16, 16);
+    }));
+    return tints.get(c);
+  };
+
+  const resize = () => {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = window.innerWidth; h = window.innerHeight;
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const want = Math.round(Math.min(70, Math.max(26, (w * h) / 16000)));
+    while (confetti.length < want) confetti.push(piece(true));
+    confetti.length = want;
+  };
+  const piece = (anywhere) => ({
+    x: rnd(0, w), y: anywhere ? rnd(-20, h) : rnd(-40, -10), vy: rnd(0.5, 1.3), sway: rnd(0, 6.3),
+    rot: rnd(0, 6.3), spin: rnd(-0.08, 0.08), flip: rnd(0, 6.3), flipSpeed: rnd(0.05, 0.12),
+    w: rnd(4, 8), h: rnd(2.5, 4.5), c: NY_COLOURS[(Math.random() * NY_COLOURS.length) | 0], round: Math.random() < 0.25,
+  });
+
+  const launch = (x = rnd(w * 0.12, w * 0.88), big = false) => {
+    const top = rnd(h * 0.08, h * 0.34);
+    rockets.push({ x, y: h + 4, vx: rnd(-0.6, 0.6), vy: -Math.sqrt(2 * 0.05 * (h - top)) , c: NY_COLOURS[(Math.random() * NY_COLOURS.length) | 0], big, trail: [] });
+  };
+  const explode = (r) => {
+    const kind = ["peony", "ring", "willow", "crackle"][(Math.random() * 4) | 0];
+    const n = (r.big ? 110 : 70) + ((Math.random() * 30) | 0);
+    const second = Math.random() < 0.4 ? NY_COLOURS[(Math.random() * NY_COLOURS.length) | 0] : null;
+    const speed = (r.big ? 5.2 : 4) * rnd(0.85, 1.15) * Math.min(1.2, Math.max(0.7, w / 900));
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + rnd(-0.05, 0.05);
+      const sp = kind === "ring" ? speed : speed * Math.sqrt(Math.random());
+      sparks.push({
+        x: r.x, y: r.y, px: r.x, py: r.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+        c: kind === "willow" ? "#f7c948" : second && i % 2 ? second : r.c,
+        life: 1, decay: kind === "willow" ? rnd(0.006, 0.009) : rnd(0.012, 0.02),
+        drag: kind === "willow" ? 0.965 : 0.955, grav: kind === "willow" ? 0.035 : 0.05,
+        crackle: kind === "crackle", size: kind === "willow" ? 2 : 2.6,
+      });
+    }
+    extras.push({ x: r.x, y: r.y, life: 1 }); // the flash
+  };
+
+  const step = () => {
+    frame++;
+    if (frame >= nextLaunch && !document.hidden) {
+      launch();
+      if (Math.random() < 0.25) setTimeout(() => launch(), rnd(150, 450));
+      nextLaunch = frame + rnd(70, 170);
+    }
+    for (const r of rockets) {
+      r.trail.push([r.x, r.y]); if (r.trail.length > 10) r.trail.shift();
+      r.x += r.vx; r.y += r.vy; r.vy += 0.05;
+      if (r.vy >= -0.4) { explode(r); r.done = true; }
+    }
+    for (let i = rockets.length - 1; i >= 0; i--) if (rockets[i].done) rockets.splice(i, 1);
+    for (const s of sparks) {
+      s.px = s.x; s.py = s.y;
+      s.vx *= s.drag; s.vy = s.vy * s.drag + s.grav;
+      s.x += s.vx; s.y += s.vy; s.life -= s.decay;
+    }
+    for (let i = sparks.length - 1; i >= 0; i--) if (sparks[i].life <= 0) sparks.splice(i, 1);
+    for (const e of extras) e.life -= 0.08;
+    for (let i = extras.length - 1; i >= 0; i--) if (extras[i].life <= 0) extras.splice(i, 1);
+    for (const p of confetti) {
+      p.sway += 0.02; p.rot += p.spin; p.flip += p.flipSpeed;
+      p.x += Math.sin(p.sway) * 0.6; p.y += p.vy;
+      if (p.y > h + 12) Object.assign(p, piece(false));
+    }
+  };
+
+  const paint = () => {
+    g.clearRect(0, 0, w, h);
+    // confetti, behind the fireworks
+    for (const p of confetti) {
+      g.save(); g.translate(p.x, p.y); g.rotate(p.rot); g.scale(1, Math.cos(p.flip));
+      g.globalAlpha = 0.85; g.fillStyle = p.c;
+      if (p.round) { g.beginPath(); g.arc(0, 0, p.h * 0.8, 0, 6.3); g.fill(); } else g.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      g.restore();
+    }
+    g.globalAlpha = 1;
+    g.save();
+    if (!light) g.globalCompositeOperation = "lighter";
+    for (const e of extras) {
+      g.globalAlpha = e.life * 0.5;
+      g.drawImage(SPARK, e.x - 40, e.y - 40, 80, 80);
+    }
+    for (const r of rockets) {
+      r.trail.forEach(([x, y], i) => { g.globalAlpha = (i / r.trail.length) * 0.8; g.drawImage(tinted("#ffe3a3"), x - 3, y - 3, 6, 6); });
+    }
+    for (const s of sparks) {
+      const a = Math.max(0, Math.min(1, s.life * 1.4));
+      if (s.crackle && s.life < 0.45 && Math.random() < 0.5) continue; // sparkle out
+      g.globalAlpha = a;
+      g.strokeStyle = s.c; g.lineWidth = s.size * 0.6;
+      g.beginPath(); g.moveTo(s.px - s.vx * 2, s.py - s.vy * 2); g.lineTo(s.x, s.y); g.stroke();
+      const z = s.size * 3;
+      g.drawImage(tinted(s.c), s.x - z / 2, s.y - z / 2, z, z);
+    }
+    g.restore();
+    g.globalAlpha = 1;
+  };
+
+  const loop = () => { step(); paint(); requestAnimationFrame(loop); };
+  resize();
+  window.addEventListener("resize", resize);
+  if (still()) { paint(); } else requestAnimationFrame(loop);
+
+  return {
+    canvas,
+    finale() { // a dozen big rockets at midnight
+      if (still()) return;
+      for (let i = 0; i < 14; i++) setTimeout(() => launch(rnd(w * 0.08, w * 0.92), true), i * 260 + rnd(0, 120));
+    },
+    burst(x, y, big) {
+      if (still()) return;
+      const n = big ? 70 : 30;
+      for (let i = 0; i < n; i++) {
+        const a = rnd(-Math.PI, 0) + rnd(-0.4, 0.4), sp = rnd(2, big ? 9 : 6);
+        const c = NY_COLOURS[i % NY_COLOURS.length];
+        sparks.push({ x, y, px: x, py: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1, c, life: 1, decay: rnd(0.014, 0.022), drag: 0.96, grav: 0.12, crackle: false, size: 2.4 });
+      }
+      for (let i = 0; i < (big ? 30 : 12); i++) {
+        const p = piece(false); p.x = x + rnd(-20, 20); p.y = y; p.vy = rnd(0.6, 1.4); confetti.push(p);
+      }
+      confetti.splice(0, Math.max(0, confetti.length - 110));
+    },
+  };
+}
+
+/** From 9pm on New Year's Eve: how long until midnight, then a countdown, then "Happy New Year". */
+function countdown(sky) {
+  const pill = document.createElement("div");
+  pill.className = "festive-countdown";
+  pill.setAttribute("role", "timer");
+  pill.hidden = true;
+  const big = document.createElement("div");
+  big.className = "festive-big";
+  big.setAttribute("aria-live", "polite");
+  big.hidden = true;
+  let celebrated = false;
+  const tick = () => {
+    const now = new Date();
+    const eve = now.getMonth() === 11 && now.getDate() === 31;
+    const midnight = new Date(now.getFullYear() + 1, 0, 1);
+    const left = Math.ceil((midnight - now) / 1000);
+    if (eve && left > 10) {
+      const hh = Math.floor(left / 3600), mm = Math.floor((left % 3600) / 60), ss = left % 60;
+      pill.innerHTML = `🥂 <b>${hh ? `${hh}:` : ""}${String(mm).padStart(hh ? 2 : 1, "0")}:${String(ss).padStart(2, "0")}</b> to midnight`;
+      pill.hidden = false;
+      big.hidden = true;
+    } else if (eve && left > 0) {
+      pill.hidden = true;
+      if (big.textContent !== String(left)) {
+        big.innerHTML = `<span>${left}</span>`;
+        big.className = "festive-big"; void big.offsetWidth; big.className = "festive-big pop";
+        big.hidden = false;
+      }
+    } else {
+      pill.hidden = true;
+      // Just past midnight (within a minute): fireworks and a greeting, once.
+      if (!celebrated && now.getMonth() === 0 && now.getDate() === 1 && now.getHours() === 0 && now.getMinutes() === 0) {
+        celebrated = true;
+        big.innerHTML = `<span>Happy New Year<small>${now.getFullYear()}</small></span>`;
+        big.className = "festive-big hello";
+        big.hidden = false;
+        sky.finale();
+        setTimeout(() => { big.hidden = true; }, 6200);
+      } else if (!celebrated) big.hidden = true;
+    }
+  };
+  tick();
+  setInterval(tick, 250);
+  return [pill, big];
+}
+
+const PARTY_HAT = `<svg class="festive-hat party" viewBox="0 0 100 100" xmlns="${SVGNS}" aria-hidden="true">
+<defs><clipPath id="fpc"><path d="M50 6 L86 88 Q50 98 14 88 Z"/></clipPath>
+<linearGradient id="fpg" x1="0" x2="1"><stop offset="0" stop-color="#2b2350"/><stop offset=".5" stop-color="#4b3d8f"/><stop offset="1" stop-color="#231c42"/></linearGradient></defs>
+<path d="M50 6 L86 88 Q50 98 14 88 Z" fill="url(#fpg)"/>
+<g clip-path="url(#fpc)" stroke="#f7c948" stroke-width="7" opacity=".95"><path d="M0 40 L100 10 M0 64 L100 34 M0 88 L100 58 M0 112 L100 82"/></g>
+<g fill="#fff3c4"><circle cx="40" cy="52" r="2"/><circle cx="60" cy="70" r="2"/><circle cx="48" cy="80" r="1.6"/><circle cx="56" cy="38" r="1.6"/></g>
+<path d="M14 88 Q50 98 86 88" fill="none" stroke="#f7c948" stroke-width="5" stroke-linecap="round"/>
+<g transform="translate(50 8)" fill="#f7c948"><circle r="9"/><circle r="6" cx="-6" cy="-5" fill="#ff5d8f"/><circle r="6" cx="6" cy="-5" fill="#4fd1c5"/><circle r="5" cy="-9" fill="#fff3c4"/></g>
+</svg>`;
+
+const SPARKLER = `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 27 L18 15" stroke="#8a8a8a" stroke-width="2.4" stroke-linecap="round"/><g stroke="#f7c948" stroke-width="1.6" stroke-linecap="round"><path d="M20 13 L26 7 M20 13 L28 13 M20 13 L20 5 M20 13 L25 18 M20 13 L14 8"/></g><circle cx="20" cy="13" r="3" fill="#fff3c4"/></svg>`;
+
+// ---------- hats and badges ----------
 
 const HAT = `<svg class="festive-hat" viewBox="0 0 100 86" xmlns="${SVGNS}" aria-hidden="true">
 <defs><linearGradient id="fhat" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f0485f"/><stop offset=".6" stop-color="#c81d39"/><stop offset="1" stop-color="#8d0f25"/></linearGradient>
@@ -449,20 +739,20 @@ const HAT = `<svg class="festive-hat" viewBox="0 0 100 86" xmlns="${SVGNS}" aria
 <g fill="#c6d2e0" opacity=".6"><circle cx="16" cy="70" r="2"/><circle cx="30" cy="64" r="1.6"/><circle cx="44" cy="71" r="2"/><circle cx="58" cy="64" r="1.6"/><circle cx="70" cy="70" r="1.8"/><circle cx="88" cy="44" r="2"/></g>
 </svg>`;
 
-/** Put a Santa hat on an element (it sits on the element's first letter). */
-export function hat(el) {
+/** Put a hat on an element (it sits on the element's first letter): Santa's, or a party hat. */
+export function hat(el, theme = "christmas") {
   if (!el || el.querySelector(".festive-hat")) return;
   if (getComputedStyle(el).position === "static") el.style.position = "relative";
-  el.insertAdjacentHTML("afterbegin", HAT);
+  el.insertAdjacentHTML("afterbegin", theme === "newyear" ? PARTY_HAT : HAT);
 }
 
 const HOLLY = `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M15 15c-3-6-9-8-13-6 2 1 1 3 3 4-2 1-1 3-3 4 5 2 10 1 13-2z" fill="#3fbf7f"/><path d="M17 15c3-6 9-8 13-6-2 1-1 3-3 4 2 1 1 3 3 4-5 2-10 1-13-2z" fill="#2aa063"/><circle cx="13.5" cy="18" r="3.4" fill="#ec3b54"/><circle cx="18.5" cy="18.5" r="3.4" fill="#d82a45"/><circle cx="16" cy="14.5" r="3.4" fill="#f0485f"/><circle cx="15" cy="13.5" r="1" fill="#fff" opacity=".7"/></svg>`;
 
-/** A "Christmas Day special" badge with a sprig of holly, to put above an intro's text. */
-export function badge(text) {
+/** A "… special" badge to put above an intro's text: holly for Christmas, a sparkler for New Year. */
+export function badge(text, theme = "christmas") {
   const b = document.createElement("p");
-  b.className = "festive-badge";
-  b.innerHTML = HOLLY;
+  b.className = `festive-badge ${theme}`;
+  b.innerHTML = theme === "newyear" ? SPARKLER : HOLLY;
   b.append(text.replace(/^🎄\s*/, ""));
   return b;
 }
@@ -473,25 +763,31 @@ let sky = null;
 
 /**
  * Put up the decorations (once).
- *   caps: selectors for elements that get a cap of snow on top
- *   hat:  an element (or selector) to put a Santa hat on
- *   light: true on a pale page, so the snow gets a blue edge to show up
+ *   theme: "christmas" or "newyear" (see festiveTheme)
+ *   caps:  selectors for elements that get a cap of snow on top (Christmas)
+ *   hat:   an element (or selector) to put a hat on
+ *   light: true on a pale page, so the snow and fireworks show up
  */
-export function decorate({ caps = [], hat: hatOn = null, light = false } = {}) {
+export function decorate({ theme = "christmas", caps = [], hat: hatOn = null, light = false } = {}) {
   if (sky) return;
-  document.documentElement.classList.add("festive");
+  document.documentElement.classList.add("festive", `festive-${theme}`);
   const style = document.createElement("style");
-  style.textContent = CSS;
+  style.textContent = CSS + (theme === "newyear" ? NY_CSS : "");
   document.head.append(style);
-  const frost = document.createElement("div");
-  frost.className = "festive-frost";
-  frost.setAttribute("aria-hidden", "true");
-  sky = weather(caps, light);
-  document.body.append(frost, sky.canvas, garland());
-  if (hatOn) hat(typeof hatOn === "string" ? document.querySelector(hatOn) : hatOn);
+  if (theme === "newyear") {
+    sky = fireworks(light);
+    document.body.append(sky.canvas, streamers(), ...countdown(sky));
+  } else {
+    const frost = document.createElement("div");
+    frost.className = "festive-frost";
+    frost.setAttribute("aria-hidden", "true");
+    sky = weather(caps, light);
+    document.body.append(frost, sky.canvas, garland());
+  }
+  if (hatOn) hat(typeof hatOn === "string" ? document.querySelector(hatOn) : hatOn, theme);
 }
 
-/** A burst of sparkles and snowflakes from an element (or a { x, y } point), for a right answer. */
+/** A burst of sparkles from an element (or a { x, y } point), for a right answer. */
 export function celebrate(target, { big = false } = {}) {
   if (!sky || !target) return;
   let x, y;
