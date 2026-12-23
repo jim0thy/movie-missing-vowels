@@ -143,16 +143,16 @@ export const SPECIALS = {
     theme: "christmas",
     badge: "Christmas Day special",
     films: [
-      771,    // Home Alone
-      927,    // Gremlins
-      9479,   // The Nightmare Before Christmas
-      162,    // Edward Scissorhands
-      81188,  // Rise of the Guardians
-      8321,   // In Bruges
-      640,    // Catch Me If You Can
-      287947, // Shazam!
-      331482, // Little Women
-      671,    // Harry Potter and the Philosopher's Stone
+      771,     // Home Alone
+      8871,    // How the Grinch Stole Christmas
+      508,     // Love Actually
+      9479,    // The Nightmare Before Christmas
+      331482,  // Little Women (2019): opens on Christmas morning
+      5255,    // The Polar Express
+      1005331, // Carry-On
+      81188,   // Rise of the Guardians
+      109445,  // Frozen
+      671,     // Harry Potter and the Philosopher's Stone
     ],
   },
   // Opens at 9pm on New Year's Eve: films set at New Year, and films about time.
