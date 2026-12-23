@@ -57,6 +57,9 @@ html.festive-christmas body { padding-top: 34px; box-sizing: border-box; }
 @keyframes festive-glow { 0%, 100% { opacity: .95; } 45% { opacity: .35; } 55% { opacity: .5; } }
 @keyframes festive-glass { 0%, 100% { filter: brightness(1.12) saturate(1.1); } 45% { filter: brightness(.72) saturate(.85); } }
 @keyframes festive-chase { 0% { opacity: 1; transform: scale(1.6); } 100% { opacity: .9; transform: scale(1); } }
+.festive-cap { position: absolute; left: 0; right: 0; top: -8px; height: 24px; z-index: 2; pointer-events: none; line-height: 0;
+  filter: drop-shadow(0 1.5px 2px rgba(20,30,60,.35)); }
+.festive-cap svg { display: block; overflow: visible; }
 .festive-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 55; pointer-events: none; }
 .festive-frost { position: fixed; inset: 0; z-index: 54; pointer-events: none; opacity: .55;
   background:
@@ -169,7 +172,76 @@ function garland() {
   return box;
 }
 
-// ---------- snow, drift, caps and sparkles (one canvas) ----------
+// ---------- caps of snow on top of chosen elements ----------
+//
+// Each cap is an SVG inside its element, so it scrolls with it exactly. (Drawn on the fixed
+// canvas instead, they lagged a frame behind the page and jittered while scrolling.)
+
+let capCount = 0;
+
+function capSvg(el, cap) {
+  const w = el.offsetWidth, hgt = el.offsetHeight;
+  if (w < 30) { cap.innerHTML = ""; return; }
+  if (!cap.shape) {
+    cap.shape = {
+      wob: lumpy(rnd(0, 100)),
+      drips: Array.from({ length: 2 + ((Math.random() * 3) | 0) }, () => ({ at: rnd(0.12, 0.88), len: rnd(3, 8), r: rnd(1.8, 3) })),
+      id: `fcg${++capCount}`,
+    };
+  }
+  const { wob, drips, id } = cap.shape;
+  const radius = Math.min(14, hgt / 2);
+  const x0 = radius * 0.35, x1 = w - radius * 0.35, y = 9.5; // y: the element's top edge, 8px down the SVG plus a little
+  let d = `M${x0.toFixed(1)} ${y + 2}`;
+  for (let x = x0; x <= x1; x += 3) {
+    const edge = Math.min(1, (x - x0) / 14, (x1 - x) / 14);
+    d += `L${x.toFixed(1)} ${(y - (3.5 + wob(x) * 2.2) * edge - 1).toFixed(1)}`;
+  }
+  d += `L${x1.toFixed(1)} ${y + 2.5}`;
+  for (let x = x1; x >= x0; x -= 3) { // the underside, with drips
+    let dy = 2.5 + Math.max(0, wob(x * 1.7)) * 1.5;
+    for (const dr of drips) {
+      const dx = (x - w * dr.at) / (dr.r * 1.6);
+      if (Math.abs(dx) < 1) dy += dr.len * Math.cos(dx * Math.PI / 2);
+    }
+    d += `L${x.toFixed(1)} ${(y + dy).toFixed(1)}`;
+  }
+  cap.innerHTML = `<svg xmlns="${SVGNS}" width="${w}" height="24" viewBox="0 0 ${w} 24"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#dbe7f5"/></linearGradient></defs><path d="${d}Z" fill="url(#${id})"/></svg>`;
+}
+
+function snowCaps(selectors) {
+  if (!selectors.length) return;
+  const sizes = new ResizeObserver((entries) => {
+    for (const e of entries) {
+      const cap = e.target.querySelector(":scope > .festive-cap");
+      if (cap) capSvg(e.target, cap);
+    }
+  });
+  const attach = () => {
+    for (const sel of selectors) for (const el of document.querySelectorAll(sel)) {
+      if (el.querySelector(":scope > .festive-cap")) continue;
+      if (getComputedStyle(el).position === "static") el.style.position = "relative";
+      const cap = el.__festiveCap ?? document.createElement("span"); // reuse, so a re-rendered element keeps its shape
+      el.__festiveCap = cap;
+      cap.className = "festive-cap";
+      cap.setAttribute("aria-hidden", "true");
+      el.append(cap);
+      capSvg(el, cap);
+      sizes.observe(el);
+    }
+  };
+  attach();
+  // Pages re-render (the wall redraws its tiles, buttons change their text): put caps back
+  // before the next paint.
+  let queued = false;
+  new MutationObserver(() => {
+    if (queued) return;
+    queued = true;
+    queueMicrotask(() => { queued = false; attach(); });
+  }).observe(document.body, { childList: true, subtree: true });
+}
+
+// ---------- snow, drift and sparkles (one canvas) ----------
 
 function sprite(size, paint) {
   const c = document.createElement("canvas");
@@ -227,7 +299,7 @@ const STAR = sprite(64, (g, s) => {
 // A seeded wobble, so a cap or a drift keeps its shape from frame to frame.
 const lumpy = (seed) => (x) => Math.sin(x * 0.09 + seed) * 0.5 + Math.sin(x * 0.23 + seed * 2.1) * 0.3 + Math.sin(x * 0.041 + seed * 0.7) * 0.6;
 
-function weather(capSelectors, light) {
+function weather(light) {
   const SOFT = softFlake(light), FLAKE = light ? crystalFlake(true) : CRYSTAL;
   const canvas = document.createElement("canvas");
   canvas.className = "festive-canvas";
@@ -268,56 +340,6 @@ function weather(capSelectors, light) {
     const wob = lumpy(3.3);
     const old = drift;
     drift = Array.from({ length: cols }, (_, i) => old[i] ?? Math.max(3, 9 + wob(i * COL) * 5));
-  };
-
-  // Caps of snow on top of chosen elements, measured each frame so they follow the layout.
-  const caps = new WeakMap();
-  const capShape = (el) => {
-    let c = caps.get(el);
-    if (!c) {
-      const drips = Array.from({ length: 2 + ((Math.random() * 3) | 0) }, () => ({ at: rnd(0.12, 0.88), len: rnd(3, 8), r: rnd(1.8, 3) }));
-      c = { wob: lumpy(rnd(0, 100)), drips };
-      caps.set(el, c);
-    }
-    return c;
-  };
-  const visibleCaps = () => {
-    const out = [];
-    for (const sel of capSelectors) for (const el of document.querySelectorAll(sel)) {
-      if (el.offsetParent === null) continue;
-      const r = el.getBoundingClientRect();
-      if (r.width > 30 && r.bottom > 0 && r.top < h) out.push([el, r]);
-    }
-    return out;
-  };
-
-  const paintCap = (el, r) => {
-    const { wob, drips } = capShape(el);
-    const radius = Math.min(14, r.height / 2);
-    const x0 = r.left + radius * 0.35, x1 = r.right - radius * 0.35, y = r.top + 1.5;
-    g.save();
-    g.shadowColor = "rgba(20,30,60,.35)"; g.shadowBlur = 4; g.shadowOffsetY = 1.5;
-    g.beginPath();
-    g.moveTo(x0, y + 2);
-    for (let x = x0; x <= x1; x += 3) {
-      const edge = Math.min(1, (x - x0) / 14, (x1 - x) / 14);
-      g.lineTo(x, y - (3.5 + wob(x - r.left) * 2.2) * edge - 1);
-    }
-    g.lineTo(x1, y + 2.5);
-    for (let x = x1; x >= x0; x -= 3) { // the underside, with drips
-      let dy = 2.5 + Math.max(0, wob((x - r.left) * 1.7)) * 1.5;
-      for (const d of drips) {
-        const dx = (x - (r.left + r.width * d.at)) / (d.r * 1.6);
-        if (Math.abs(dx) < 1) dy += d.len * Math.cos(dx * Math.PI / 2);
-      }
-      g.lineTo(x, y + dy);
-    }
-    g.closePath();
-    const grad = g.createLinearGradient(0, y - 6, 0, y + 8);
-    grad.addColorStop(0, "#ffffff"); grad.addColorStop(1, "#dbe7f5");
-    g.fillStyle = grad;
-    g.fill();
-    g.restore();
   };
 
   const paintDrift = () => {
@@ -401,7 +423,6 @@ function weather(capSelectors, light) {
       } else g.drawImage(SOFT, f.x - s, f.y - s, s * 2, s * 2);
     }
     g.globalAlpha = 1;
-    for (const [el, r] of visibleCaps()) paintCap(el, r);
     paintDrift();
     for (const b of bursts) {
       g.globalAlpha = Math.max(0, Math.min(1, b.life * 1.6));
@@ -426,11 +447,8 @@ function weather(capSelectors, light) {
   window.addEventListener("pointermove", track, { passive: true });
   window.addEventListener("pointerdown", track, { passive: true });
 
-  if (still()) {
-    paint();
-    window.addEventListener("scroll", paint, { passive: true });
-    setInterval(paint, 500); // keep the caps on their elements
-  } else requestAnimationFrame(loop);
+  if (still()) paint();
+  else requestAnimationFrame(loop);
 
   return {
     canvas,
@@ -781,8 +799,9 @@ export function decorate({ theme = "christmas", caps = [], hat: hatOn = null, li
     const frost = document.createElement("div");
     frost.className = "festive-frost";
     frost.setAttribute("aria-hidden", "true");
-    sky = weather(caps, light);
+    sky = weather(light);
     document.body.append(frost, sky.canvas, garland());
+    snowCaps(caps);
   }
   if (hatOn) hat(typeof hatOn === "string" ? document.querySelector(hatOn) : hatOn, theme);
 }
