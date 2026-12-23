@@ -57,7 +57,7 @@ $("puzzle-label").textContent = label;
 // ---- Christmas and New Year (?festive or ?festive=newyear previews the decorations) ----
 const festive = await import(`./festive.js${v}`);
 {
-  // Christmas Eve to Boxing Day, and 9pm on New Year's Eve to 9pm on New Year's Day.
+  // 23 December to Boxing Day, and 9pm on New Year's Eve to 9pm on New Year's Day.
   const theme = festive.festiveTheme();
   if (theme) festive.decorate({ theme, caps: ["#play-screen", ".result-screen", ".btn.primary"], hat: ".wordmark .word" });
   if (special) {

@@ -1,6 +1,6 @@
 // Holiday decorations, shared by every game and the home page (keep the copies identical).
 //
-// Christmas (Christmas Eve to Boxing Day):
+// Christmas (23 December to Boxing Day):
 //   - a pine garland of glass fairy lights along the top, twinkling with the odd chase
 //   - snow in three depths, blown by gusts and pushed aside by your pointer or finger,
 //     settling into a drift along the bottom and in caps on top of chosen elements
@@ -21,7 +21,7 @@
 export const isChristmas = (key) => key.slice(5) === "12-25";
 
 /**
- * Which decorations to show now, by the visitor's own clock: "christmas" from Christmas Eve
+ * Which decorations to show now, by the visitor's own clock: "christmas" from 23 December
  * to Boxing Day, "newyear" from 9pm on New Year's Eve to 9pm on New Year's Day, else null.
  * ?festive previews Christmas and ?festive=newyear New Year on any day.
  */
@@ -29,7 +29,7 @@ export function festiveTheme(d = new Date()) {
   const q = new URLSearchParams(location.search).get("festive");
   if (q !== null) return q === "newyear" ? "newyear" : "christmas";
   const m = d.getMonth(), day = d.getDate(), h = d.getHours();
-  if (m === 11 && day >= 24 && day <= 26) return "christmas";
+  if (m === 11 && day >= 23 && day <= 26) return "christmas";
   if ((m === 11 && day === 31 && h >= 21) || (m === 0 && day === 1 && h < 21)) return "newyear";
   return null;
 }
