@@ -31,6 +31,10 @@ npm start          # serves on http://localhost:3000
 npm test
 ```
 
+`npm test` checks the rules and the data, and needs nothing installed. `npm run test:browser` plays the real page in desktop Chrome, Android Chrome and iPhone Safari (once first: `npm install && npx playwright install`). The browser tests are in `e2e/`; they never touch the internet.
+
+Both run on every pull request and every change to `main` (`.github/workflows/test.yml`). With Settings → Pages → Source set to "GitHub Actions", the site is only published if they pass.
+
 ## Film list
 
 `src/films.js` is built from [TMDB](https://www.themoviedb.org/) and grows over time. It has two kinds of film:
@@ -65,4 +69,4 @@ npm run stamp
 
 ## Deploy
 
-Any static host will do. For GitHub Pages, go to Settings → Pages → Deploy from a branch and pick the branch with the root folder.
+Any static host will do. For GitHub Pages, set Settings → Pages → Source to "GitHub Actions"; `.github/workflows/test.yml` then publishes `main` whenever its tests pass.
