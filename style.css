@@ -340,4 +340,4 @@ body[data-screen="intro"] .top { display: none; }
 }
 
 /* Written by scripts/stamp.mjs: main.js checks it to spot a stale cached copy of this file. */
-:root { --release: "5003897bcb"; }
+:root { --release: "7a0dc16eb7"; }

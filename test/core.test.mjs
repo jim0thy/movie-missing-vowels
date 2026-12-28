@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { FILMS } from "../src/films.js";
-import { hasRomanNumeral, removeVowels, isCorrect, preparePool, filmsForDay, puzzle, formatTime, dayNumber, seriesName, dateKey, filmUrl, puzzleDateKey, msUntilNextPuzzle } from "../src/core.js";
+import { hasRomanNumeral, removeVowels, isCorrect, oneSpelling, preparePool, filmsForDay, puzzle, formatTime, dayNumber, seriesName, dateKey, filmUrl, puzzleDateKey, msUntilNextPuzzle } from "../src/core.js";
 
 const film = (title, alts = []) => ({ title, alts });
 
@@ -194,4 +194,18 @@ test("New Year's Day 2027 (opening at 9pm on New Year's Eve) is the hand-picked 
   assert.deepEqual(filmsForDay(pool, "2027-01-01").map((f) => f.tmdb), ny.films);
   // and the Christmas films are all still there and unchanged
   assert.deepEqual(filmsForDay(pool, "2026-12-25").map((f) => f.tmdb), SPECIALS["2026-12-25"].films);
+});
+
+test("answers: British and American spellings both count", () => {
+  for (const [typed, title] of [
+    ["my neighbour totoro", "My Neighbor Totoro"], ["my neighbor totoro", "My Neighbour Totoro"],
+    ["pearl harbour", "Pearl Harbor"], ["the equaliser", "The Equalizer"], ["terminator 2 judgement day", "Terminator 2: Judgment Day"],
+    ["the favorite", "The Favourite"], ["the boy in the striped pajamas", "The Boy in the Striped Pyjamas"],
+  ]) assert.ok(isCorrect(typed, film(title)), `${typed} for ${title}`);
+  assert.ok(!isCorrect("pearl harbur", film("Pearl Harbor"))); // still not a typo checker
+  assert.ok(!isCorrect("the mommy", film("The Mummy")));
+  assert.equal(FILMS.find((f) => f.tmdb === 8392).title, "My Neighbour Totoro");
+  // Reading them as one spelling never makes two films the same answer.
+  const titles = FILMS.map((f) => f.title.toLowerCase());
+  assert.equal(new Set(titles.map(oneSpelling)).size, new Set(titles).size);
 });
