@@ -120,3 +120,20 @@ test("there are no decorations on an ordinary day", async ({ page }) => {
   await expect(page.locator("#start-btn")).toBeVisible();
   await expect(page.locator("html")).not.toHaveClass(/festive/);
 });
+
+test("either spelling is right, and a game saved under the American spelling carries on", async ({ page }) => {
+  const day = "2026-12-29"; // My Neighbour Totoro's day
+  const dealt = filmsForDay(preparePool(FILMS), day);
+  const at = dealt.findIndex((f) => f.title === "My Neighbour Totoro");
+  expect(at).toBeGreaterThanOrEqual(0);
+  const saved = {
+    films: dealt.map((f) => f.title.replace("Neighbour", "Neighbor")).join("|"),
+    results: Array.from({ length: at }, () => ({ status: "skipped", ms: 1000, wrong: 0 })), filmStart: null, wrong: 0,
+  };
+  await page.addInitScript(([k, s]) => localStorage.setItem(k, s), [`mssng-vwls:${day}`, JSON.stringify(saved)]);
+  await open(page, `${day}T12:00:00Z`);
+  if (at === 0) await start(page);
+  await onFilm(page, at + 1);
+  await guess(page, "my neighbor totoro");
+  await expect(page.locator("#feedback")).toHaveText("Correct: My Neighbour Totoro");
+});

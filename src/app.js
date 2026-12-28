@@ -11,7 +11,7 @@ const v = new URL(import.meta.url).search;
 const { FILMS } = await import(`./films.js${v}`);
 const {
   FILMS_PER_DAY, preparePool, filmsForDay, puzzleDateKey, dayNumber,
-  isCorrect, formatTime, msUntilNextPuzzle, filmUrl, posterUrl, specialFor,
+  isCorrect, oneSpelling, formatTime, msUntilNextPuzzle, filmUrl, posterUrl, specialFor,
 } = await import(`./core.js${v}`);
 
 const $ = (id) => document.getElementById(id);
@@ -24,12 +24,13 @@ const special = specialFor(today);
 
 // ---- persistence (progress survives a refresh, and the timer keeps running) ----
 // Saved progress records which films it was for. If today's films have changed since
-// (the film list was updated), the old progress no longer matches and is dropped.
+// (the film list was updated), the old progress no longer matches and is dropped. A title
+// that only changed between American and British spelling is still the same film.
 const filmIds = films.map((f) => f.title).join("|");
 function load() {
   try {
     const s = JSON.parse(localStorage.getItem(STORAGE_PREFIX + today));
-    if (s && Array.isArray(s.results) && s.films === filmIds) return s;
+    if (s && Array.isArray(s.results) && oneSpelling(String(s.films)) === oneSpelling(filmIds)) return s;
   } catch {}
   return { films: filmIds, results: [], filmStart: null, wrong: 0 };
 }

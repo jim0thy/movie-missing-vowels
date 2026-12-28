@@ -421,7 +421,7 @@ export const FILMS = [
   {"title":"Pretty Woman","year":1990,"tmdb":114,"stars":3.7,"poster":"/oVKX1Pt1q7jXTkTk51mu2S0sAB0.jpg"},
   {"title":"Lady Bird","year":2017,"tmdb":391713,"stars":3.6,"poster":"/gl66K7zRdtNYGrxyS2YDUP5ASZd.jpg"},
   {"title":"The Day After Tomorrow","year":2004,"tmdb":435,"stars":3.3,"poster":"/Wr4HeYQRvwVCxzOV5TmGE7UkXq.jpg"},
-  {"title":"My Neighbor Totoro","year":1988,"tmdb":8392,"stars":4,"poster":"/rtGDOeG9LzoerkDGZF9dnVeLppL.jpg"},
+  {"title":"My Neighbour Totoro","year":1988,"alts":["My Neighbor Totoro"],"tmdb":8392,"stars":4,"poster":"/rtGDOeG9LzoerkDGZF9dnVeLppL.jpg"},
   {"title":"Sin City","year":2005,"collection":135179,"tmdb":187,"stars":3.7,"poster":"/cByFo9vMktkRsZ6ji6FvOZggBWv.jpg"},
   {"title":"Luca","year":2021,"tmdb":508943,"stars":3.9,"poster":"/9x4i9uKGXt8IiiIF5Ey0DIoY738.jpg"},
   {"title":"Fast Five","year":2011,"collection":9485,"tmdb":51497,"stars":3.6,"poster":"/gEfQjjQwY7fh5bI4GlG0RrBu7Pz.jpg"},
